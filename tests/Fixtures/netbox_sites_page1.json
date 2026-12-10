@@ -1,0 +1,1740 @@
+{
+    "count": 24,
+    "next": "http://localhost:8001/api/dcim/sites/?limit=20&offset=20",
+    "previous": null,
+    "results": [
+        {
+            "id": 24,
+            "url": "http://localhost:8001/api/dcim/sites/24/",
+            "display_url": "http://localhost:8001/dcim/sites/24/",
+            "display": "Butler Communications",
+            "name": "Butler Communications",
+            "slug": "ncsu-128",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 40,
+                "url": "http://localhost:8001/api/dcim/regions/40/",
+                "display": "North Carolina",
+                "name": "North Carolina",
+                "slug": "us-nc",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": null,
+            "tenant": {
+                "id": 13,
+                "url": "http://localhost:8001/api/tenancy/tenants/13/",
+                "display": "NC State University",
+                "name": "NC State University",
+                "slug": "nc-state",
+                "description": ""
+            },
+            "facility": "BUT",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "3210 Faucette Dr., Raleigh, NC 27607",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 7,
+                    "url": "http://localhost:8001/api/extras/tags/7/",
+                    "display_url": "http://localhost:8001/extras/tags/7/",
+                    "display": "Golf",
+                    "name": "Golf",
+                    "slug": "golf",
+                    "color": "673ab7"
+                },
+                {
+                    "id": 12,
+                    "url": "http://localhost:8001/api/extras/tags/12/",
+                    "display_url": "http://localhost:8001/extras/tags/12/",
+                    "display": "Lima",
+                    "name": "Lima",
+                    "slug": "lima",
+                    "color": "009688"
+                },
+                {
+                    "id": 24,
+                    "url": "http://localhost:8001/api/extras/tags/24/",
+                    "display_url": "http://localhost:8001/extras/tags/24/",
+                    "display": "X-ray",
+                    "name": "X-ray",
+                    "slug": "x-ray",
+                    "color": "9e9e9e"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2021-04-02T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.371000Z",
+            "circuit_count": 1,
+            "device_count": 2,
+            "prefix_count": 0,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 0
+        },
+        {
+            "id": 22,
+            "url": "http://localhost:8001/api/dcim/sites/22/",
+            "display_url": "http://localhost:8001/dcim/sites/22/",
+            "display": "D. S. Weaver Labs",
+            "name": "D. S. Weaver Labs",
+            "slug": "ncsu-117",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 40,
+                "url": "http://localhost:8001/api/dcim/regions/40/",
+                "display": "North Carolina",
+                "name": "North Carolina",
+                "slug": "us-nc",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": null,
+            "tenant": {
+                "id": 13,
+                "url": "http://localhost:8001/api/tenancy/tenants/13/",
+                "display": "NC State University",
+                "name": "NC State University",
+                "slug": "nc-state",
+                "description": ""
+            },
+            "facility": "DSW",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "3110 Faucette Dr., Raleigh, NC 27607",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 17,
+                    "url": "http://localhost:8001/api/extras/tags/17/",
+                    "display_url": "http://localhost:8001/extras/tags/17/",
+                    "display": "Quebec",
+                    "name": "Quebec",
+                    "slug": "quebec",
+                    "color": "cddc39"
+                },
+                {
+                    "id": 20,
+                    "url": "http://localhost:8001/api/extras/tags/20/",
+                    "display_url": "http://localhost:8001/extras/tags/20/",
+                    "display": "Tango",
+                    "name": "Tango",
+                    "slug": "tango",
+                    "color": "ff9800"
+                },
+                {
+                    "id": 24,
+                    "url": "http://localhost:8001/api/extras/tags/24/",
+                    "display_url": "http://localhost:8001/extras/tags/24/",
+                    "display": "X-ray",
+                    "name": "X-ray",
+                    "slug": "x-ray",
+                    "color": "9e9e9e"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2021-04-02T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.549000Z",
+            "circuit_count": 1,
+            "device_count": 2,
+            "prefix_count": 0,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 0
+        },
+        {
+            "id": 2,
+            "url": "http://localhost:8001/api/dcim/sites/2/",
+            "display_url": "http://localhost:8001/dcim/sites/2/",
+            "display": "DM-Akron",
+            "name": "DM-Akron",
+            "slug": "dm-akron",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 51,
+                "url": "http://localhost:8001/api/dcim/regions/51/",
+                "display": "Ohio",
+                "name": "Ohio",
+                "slug": "us-oh",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 1,
+                    "url": "http://localhost:8001/api/extras/tags/1/",
+                    "display_url": "http://localhost:8001/extras/tags/1/",
+                    "display": "Alpha",
+                    "name": "Alpha",
+                    "slug": "alpha",
+                    "color": "aa1409"
+                },
+                {
+                    "id": 2,
+                    "url": "http://localhost:8001/api/extras/tags/2/",
+                    "display_url": "http://localhost:8001/extras/tags/2/",
+                    "display": "Bravo",
+                    "name": "Bravo",
+                    "slug": "bravo",
+                    "color": "f44336"
+                },
+                {
+                    "id": 7,
+                    "url": "http://localhost:8001/api/extras/tags/7/",
+                    "display_url": "http://localhost:8001/extras/tags/7/",
+                    "display": "Golf",
+                    "name": "Golf",
+                    "slug": "golf",
+                    "color": "673ab7"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.384000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 3,
+            "url": "http://localhost:8001/api/dcim/sites/3/",
+            "display_url": "http://localhost:8001/dcim/sites/3/",
+            "display": "DM-Albany",
+            "name": "DM-Albany",
+            "slug": "dm-albany",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 43,
+                "url": "http://localhost:8001/api/dcim/regions/43/",
+                "display": "New York",
+                "name": "New York",
+                "slug": "us-ny",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 3,
+                    "url": "http://localhost:8001/api/extras/tags/3/",
+                    "display_url": "http://localhost:8001/extras/tags/3/",
+                    "display": "Charlie",
+                    "name": "Charlie",
+                    "slug": "charlie",
+                    "color": "e91e63"
+                },
+                {
+                    "id": 14,
+                    "url": "http://localhost:8001/api/extras/tags/14/",
+                    "display_url": "http://localhost:8001/extras/tags/14/",
+                    "display": "November",
+                    "name": "November",
+                    "slug": "november",
+                    "color": "2f6a31"
+                },
+                {
+                    "id": 16,
+                    "url": "http://localhost:8001/api/extras/tags/16/",
+                    "display_url": "http://localhost:8001/extras/tags/16/",
+                    "display": "Papa",
+                    "name": "Papa",
+                    "slug": "papa",
+                    "color": "8bc34a"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.397000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 4,
+            "url": "http://localhost:8001/api/dcim/sites/4/",
+            "display_url": "http://localhost:8001/dcim/sites/4/",
+            "display": "DM-Binghamton",
+            "name": "DM-Binghamton",
+            "slug": "dm-binghamton",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 43,
+                "url": "http://localhost:8001/api/dcim/regions/43/",
+                "display": "New York",
+                "name": "New York",
+                "slug": "us-ny",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 7,
+                    "url": "http://localhost:8001/api/extras/tags/7/",
+                    "display_url": "http://localhost:8001/extras/tags/7/",
+                    "display": "Golf",
+                    "name": "Golf",
+                    "slug": "golf",
+                    "color": "673ab7"
+                },
+                {
+                    "id": 17,
+                    "url": "http://localhost:8001/api/extras/tags/17/",
+                    "display_url": "http://localhost:8001/extras/tags/17/",
+                    "display": "Quebec",
+                    "name": "Quebec",
+                    "slug": "quebec",
+                    "color": "cddc39"
+                },
+                {
+                    "id": 18,
+                    "url": "http://localhost:8001/api/extras/tags/18/",
+                    "display_url": "http://localhost:8001/extras/tags/18/",
+                    "display": "Romeo",
+                    "name": "Romeo",
+                    "slug": "romeo",
+                    "color": "ffeb3b"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.409000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 5,
+            "url": "http://localhost:8001/api/dcim/sites/5/",
+            "display_url": "http://localhost:8001/dcim/sites/5/",
+            "display": "DM-Buffalo",
+            "name": "DM-Buffalo",
+            "slug": "dm-buffalo",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 43,
+                "url": "http://localhost:8001/api/dcim/regions/43/",
+                "display": "New York",
+                "name": "New York",
+                "slug": "us-ny",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 4,
+                    "url": "http://localhost:8001/api/extras/tags/4/",
+                    "display_url": "http://localhost:8001/extras/tags/4/",
+                    "display": "Delta",
+                    "name": "Delta",
+                    "slug": "delta",
+                    "color": "ffe4e1"
+                },
+                {
+                    "id": 5,
+                    "url": "http://localhost:8001/api/extras/tags/5/",
+                    "display_url": "http://localhost:8001/extras/tags/5/",
+                    "display": "Echo",
+                    "name": "Echo",
+                    "slug": "echo",
+                    "color": "ff66ff"
+                },
+                {
+                    "id": 26,
+                    "url": "http://localhost:8001/api/extras/tags/26/",
+                    "display_url": "http://localhost:8001/extras/tags/26/",
+                    "display": "Zulu",
+                    "name": "Zulu",
+                    "slug": "zulu",
+                    "color": "111111"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.422000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 6,
+            "url": "http://localhost:8001/api/dcim/sites/6/",
+            "display_url": "http://localhost:8001/dcim/sites/6/",
+            "display": "DM-Camden",
+            "name": "DM-Camden",
+            "slug": "dm-camden",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 38,
+                "url": "http://localhost:8001/api/dcim/regions/38/",
+                "display": "New Jersey",
+                "name": "New Jersey",
+                "slug": "us-nj",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 10,
+                    "url": "http://localhost:8001/api/extras/tags/10/",
+                    "display_url": "http://localhost:8001/extras/tags/10/",
+                    "display": "Juliett",
+                    "name": "Juliett",
+                    "slug": "juliett",
+                    "color": "03a9f4"
+                },
+                {
+                    "id": 11,
+                    "url": "http://localhost:8001/api/extras/tags/11/",
+                    "display_url": "http://localhost:8001/extras/tags/11/",
+                    "display": "Kilo",
+                    "name": "Kilo",
+                    "slug": "kilo",
+                    "color": "00bcd4"
+                },
+                {
+                    "id": 26,
+                    "url": "http://localhost:8001/api/extras/tags/26/",
+                    "display_url": "http://localhost:8001/extras/tags/26/",
+                    "display": "Zulu",
+                    "name": "Zulu",
+                    "slug": "zulu",
+                    "color": "111111"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.434000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 7,
+            "url": "http://localhost:8001/api/dcim/sites/7/",
+            "display_url": "http://localhost:8001/dcim/sites/7/",
+            "display": "DM-Nashua",
+            "name": "DM-Nashua",
+            "slug": "dm-nashua",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 37,
+                "url": "http://localhost:8001/api/dcim/regions/37/",
+                "display": "New Hampshire",
+                "name": "New Hampshire",
+                "slug": "us-nh",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 5,
+                    "url": "http://localhost:8001/api/extras/tags/5/",
+                    "display_url": "http://localhost:8001/extras/tags/5/",
+                    "display": "Echo",
+                    "name": "Echo",
+                    "slug": "echo",
+                    "color": "ff66ff"
+                },
+                {
+                    "id": 14,
+                    "url": "http://localhost:8001/api/extras/tags/14/",
+                    "display_url": "http://localhost:8001/extras/tags/14/",
+                    "display": "November",
+                    "name": "November",
+                    "slug": "november",
+                    "color": "2f6a31"
+                },
+                {
+                    "id": 26,
+                    "url": "http://localhost:8001/api/extras/tags/26/",
+                    "display_url": "http://localhost:8001/extras/tags/26/",
+                    "display": "Zulu",
+                    "name": "Zulu",
+                    "slug": "zulu",
+                    "color": "111111"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.445000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 1,
+            "url": "http://localhost:8001/api/dcim/sites/1/",
+            "display_url": "http://localhost:8001/dcim/sites/1/",
+            "display": "DM-NYC",
+            "name": "DM-NYC",
+            "slug": "dm-nyc",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 43,
+                "url": "http://localhost:8001/api/dcim/regions/43/",
+                "display": "New York",
+                "name": "New York",
+                "slug": "us-ny",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 3,
+                "url": "http://localhost:8001/api/dcim/site-groups/3/",
+                "display": "Headquarters",
+                "name": "Headquarters",
+                "slug": "headquarters",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 15,
+                    "url": "http://localhost:8001/api/extras/tags/15/",
+                    "display_url": "http://localhost:8001/extras/tags/15/",
+                    "display": "Oscar",
+                    "name": "Oscar",
+                    "slug": "oscar",
+                    "color": "4caf50"
+                },
+                {
+                    "id": 17,
+                    "url": "http://localhost:8001/api/extras/tags/17/",
+                    "display_url": "http://localhost:8001/extras/tags/17/",
+                    "display": "Quebec",
+                    "name": "Quebec",
+                    "slug": "quebec",
+                    "color": "cddc39"
+                },
+                {
+                    "id": 22,
+                    "url": "http://localhost:8001/api/extras/tags/22/",
+                    "display_url": "http://localhost:8001/extras/tags/22/",
+                    "display": "Victor",
+                    "name": "Victor",
+                    "slug": "victor",
+                    "color": "795548"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.458000Z",
+            "circuit_count": 0,
+            "device_count": 0,
+            "prefix_count": 0,
+            "rack_count": 0,
+            "virtualmachine_count": 0,
+            "vlan_count": 0
+        },
+        {
+            "id": 8,
+            "url": "http://localhost:8001/api/dcim/sites/8/",
+            "display_url": "http://localhost:8001/dcim/sites/8/",
+            "display": "DM-Pittsfield",
+            "name": "DM-Pittsfield",
+            "slug": "dm-pittsfield",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 76,
+                "url": "http://localhost:8001/api/dcim/regions/76/",
+                "display": "Massachusetts",
+                "name": "Massachusetts",
+                "slug": "us-ma",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 5,
+                    "url": "http://localhost:8001/api/extras/tags/5/",
+                    "display_url": "http://localhost:8001/extras/tags/5/",
+                    "display": "Echo",
+                    "name": "Echo",
+                    "slug": "echo",
+                    "color": "ff66ff"
+                },
+                {
+                    "id": 10,
+                    "url": "http://localhost:8001/api/extras/tags/10/",
+                    "display_url": "http://localhost:8001/extras/tags/10/",
+                    "display": "Juliett",
+                    "name": "Juliett",
+                    "slug": "juliett",
+                    "color": "03a9f4"
+                },
+                {
+                    "id": 20,
+                    "url": "http://localhost:8001/api/extras/tags/20/",
+                    "display_url": "http://localhost:8001/extras/tags/20/",
+                    "display": "Tango",
+                    "name": "Tango",
+                    "slug": "tango",
+                    "color": "ff9800"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:46:40.331000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 9,
+            "url": "http://localhost:8001/api/dcim/sites/9/",
+            "display_url": "http://localhost:8001/dcim/sites/9/",
+            "display": "DM-Rochester",
+            "name": "DM-Rochester",
+            "slug": "dm-rochester",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 43,
+                "url": "http://localhost:8001/api/dcim/regions/43/",
+                "display": "New York",
+                "name": "New York",
+                "slug": "us-ny",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 5,
+                    "url": "http://localhost:8001/api/extras/tags/5/",
+                    "display_url": "http://localhost:8001/extras/tags/5/",
+                    "display": "Echo",
+                    "name": "Echo",
+                    "slug": "echo",
+                    "color": "ff66ff"
+                },
+                {
+                    "id": 6,
+                    "url": "http://localhost:8001/api/extras/tags/6/",
+                    "display_url": "http://localhost:8001/extras/tags/6/",
+                    "display": "Foxtrot",
+                    "name": "Foxtrot",
+                    "slug": "foxtrot",
+                    "color": "9c27b0"
+                },
+                {
+                    "id": 17,
+                    "url": "http://localhost:8001/api/extras/tags/17/",
+                    "display_url": "http://localhost:8001/extras/tags/17/",
+                    "display": "Quebec",
+                    "name": "Quebec",
+                    "slug": "quebec",
+                    "color": "cddc39"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.477000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 10,
+            "url": "http://localhost:8001/api/dcim/sites/10/",
+            "display_url": "http://localhost:8001/dcim/sites/10/",
+            "display": "DM-Scranton",
+            "name": "DM-Scranton",
+            "slug": "dm-scranton",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 63,
+                "url": "http://localhost:8001/api/dcim/regions/63/",
+                "display": "Pennsylvania",
+                "name": "Pennsylvania",
+                "slug": "us-pa",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 7,
+                    "url": "http://localhost:8001/api/extras/tags/7/",
+                    "display_url": "http://localhost:8001/extras/tags/7/",
+                    "display": "Golf",
+                    "name": "Golf",
+                    "slug": "golf",
+                    "color": "673ab7"
+                },
+                {
+                    "id": 10,
+                    "url": "http://localhost:8001/api/extras/tags/10/",
+                    "display_url": "http://localhost:8001/extras/tags/10/",
+                    "display": "Juliett",
+                    "name": "Juliett",
+                    "slug": "juliett",
+                    "color": "03a9f4"
+                },
+                {
+                    "id": 24,
+                    "url": "http://localhost:8001/api/extras/tags/24/",
+                    "display_url": "http://localhost:8001/extras/tags/24/",
+                    "display": "X-ray",
+                    "name": "X-ray",
+                    "slug": "x-ray",
+                    "color": "9e9e9e"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.489000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 11,
+            "url": "http://localhost:8001/api/dcim/sites/11/",
+            "display_url": "http://localhost:8001/dcim/sites/11/",
+            "display": "DM-Stamford",
+            "name": "DM-Stamford",
+            "slug": "dm-stamford",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 49,
+                "url": "http://localhost:8001/api/dcim/regions/49/",
+                "display": "Connecticut",
+                "name": "Connecticut",
+                "slug": "us-ct",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 10,
+                    "url": "http://localhost:8001/api/extras/tags/10/",
+                    "display_url": "http://localhost:8001/extras/tags/10/",
+                    "display": "Juliett",
+                    "name": "Juliett",
+                    "slug": "juliett",
+                    "color": "03a9f4"
+                },
+                {
+                    "id": 16,
+                    "url": "http://localhost:8001/api/extras/tags/16/",
+                    "display_url": "http://localhost:8001/extras/tags/16/",
+                    "display": "Papa",
+                    "name": "Papa",
+                    "slug": "papa",
+                    "color": "8bc34a"
+                },
+                {
+                    "id": 24,
+                    "url": "http://localhost:8001/api/extras/tags/24/",
+                    "display_url": "http://localhost:8001/extras/tags/24/",
+                    "display": "X-ray",
+                    "name": "X-ray",
+                    "slug": "x-ray",
+                    "color": "9e9e9e"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.501000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 12,
+            "url": "http://localhost:8001/api/dcim/sites/12/",
+            "display_url": "http://localhost:8001/dcim/sites/12/",
+            "display": "DM-Syracuse",
+            "name": "DM-Syracuse",
+            "slug": "dm-syracuse",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 43,
+                "url": "http://localhost:8001/api/dcim/regions/43/",
+                "display": "New York",
+                "name": "New York",
+                "slug": "us-ny",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 14,
+                    "url": "http://localhost:8001/api/extras/tags/14/",
+                    "display_url": "http://localhost:8001/extras/tags/14/",
+                    "display": "November",
+                    "name": "November",
+                    "slug": "november",
+                    "color": "2f6a31"
+                },
+                {
+                    "id": 20,
+                    "url": "http://localhost:8001/api/extras/tags/20/",
+                    "display_url": "http://localhost:8001/extras/tags/20/",
+                    "display": "Tango",
+                    "name": "Tango",
+                    "slug": "tango",
+                    "color": "ff9800"
+                },
+                {
+                    "id": 25,
+                    "url": "http://localhost:8001/api/extras/tags/25/",
+                    "display_url": "http://localhost:8001/extras/tags/25/",
+                    "display": "Yankee",
+                    "name": "Yankee",
+                    "slug": "yankee",
+                    "color": "607d8b"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.513000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 13,
+            "url": "http://localhost:8001/api/dcim/sites/13/",
+            "display_url": "http://localhost:8001/dcim/sites/13/",
+            "display": "DM-Utica",
+            "name": "DM-Utica",
+            "slug": "dm-utica",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 43,
+                "url": "http://localhost:8001/api/dcim/regions/43/",
+                "display": "New York",
+                "name": "New York",
+                "slug": "us-ny",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 3,
+                    "url": "http://localhost:8001/api/extras/tags/3/",
+                    "display_url": "http://localhost:8001/extras/tags/3/",
+                    "display": "Charlie",
+                    "name": "Charlie",
+                    "slug": "charlie",
+                    "color": "e91e63"
+                },
+                {
+                    "id": 13,
+                    "url": "http://localhost:8001/api/extras/tags/13/",
+                    "display_url": "http://localhost:8001/extras/tags/13/",
+                    "display": "Mike",
+                    "name": "Mike",
+                    "slug": "mike",
+                    "color": "00ffff"
+                },
+                {
+                    "id": 16,
+                    "url": "http://localhost:8001/api/extras/tags/16/",
+                    "display_url": "http://localhost:8001/extras/tags/16/",
+                    "display": "Papa",
+                    "name": "Papa",
+                    "slug": "papa",
+                    "color": "8bc34a"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.525000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 14,
+            "url": "http://localhost:8001/api/dcim/sites/14/",
+            "display_url": "http://localhost:8001/dcim/sites/14/",
+            "display": "DM-Yonkers",
+            "name": "DM-Yonkers",
+            "slug": "dm-yonkers",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 43,
+                "url": "http://localhost:8001/api/dcim/regions/43/",
+                "display": "New York",
+                "name": "New York",
+                "slug": "us-ny",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 5,
+                "url": "http://localhost:8001/api/tenancy/tenants/5/",
+                "display": "Dunder-Mifflin, Inc.",
+                "name": "Dunder-Mifflin, Inc.",
+                "slug": "dunder-mifflin",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 9,
+                    "url": "http://localhost:8001/api/extras/tags/9/",
+                    "display_url": "http://localhost:8001/extras/tags/9/",
+                    "display": "India",
+                    "name": "India",
+                    "slug": "india",
+                    "color": "2196f3"
+                },
+                {
+                    "id": 16,
+                    "url": "http://localhost:8001/api/extras/tags/16/",
+                    "display_url": "http://localhost:8001/extras/tags/16/",
+                    "display": "Papa",
+                    "name": "Papa",
+                    "slug": "papa",
+                    "color": "8bc34a"
+                },
+                {
+                    "id": 17,
+                    "url": "http://localhost:8001/api/extras/tags/17/",
+                    "display_url": "http://localhost:8001/extras/tags/17/",
+                    "display": "Quebec",
+                    "name": "Quebec",
+                    "slug": "quebec",
+                    "color": "cddc39"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2020-12-19T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.537000Z",
+            "circuit_count": 2,
+            "device_count": 4,
+            "prefix_count": 5,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 3
+        },
+        {
+            "id": 23,
+            "url": "http://localhost:8001/api/dcim/sites/23/",
+            "display_url": "http://localhost:8001/dcim/sites/23/",
+            "display": "Grinnells Lab",
+            "name": "Grinnells Lab",
+            "slug": "ncsu-118",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 40,
+                "url": "http://localhost:8001/api/dcim/regions/40/",
+                "display": "North Carolina",
+                "name": "North Carolina",
+                "slug": "us-nc",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": null,
+            "tenant": {
+                "id": 13,
+                "url": "http://localhost:8001/api/tenancy/tenants/13/",
+                "display": "NC State University",
+                "name": "NC State University",
+                "slug": "nc-state",
+                "description": ""
+            },
+            "facility": "GRL",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "3200 Faucette Dr., Raleigh, NC 27607",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 5,
+                    "url": "http://localhost:8001/api/extras/tags/5/",
+                    "display_url": "http://localhost:8001/extras/tags/5/",
+                    "display": "Echo",
+                    "name": "Echo",
+                    "slug": "echo",
+                    "color": "ff66ff"
+                },
+                {
+                    "id": 12,
+                    "url": "http://localhost:8001/api/extras/tags/12/",
+                    "display_url": "http://localhost:8001/extras/tags/12/",
+                    "display": "Lima",
+                    "name": "Lima",
+                    "slug": "lima",
+                    "color": "009688"
+                },
+                {
+                    "id": 22,
+                    "url": "http://localhost:8001/api/extras/tags/22/",
+                    "display_url": "http://localhost:8001/extras/tags/22/",
+                    "display": "Victor",
+                    "name": "Victor",
+                    "slug": "victor",
+                    "color": "795548"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2021-04-02T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.561000Z",
+            "circuit_count": 1,
+            "device_count": 2,
+            "prefix_count": 0,
+            "rack_count": 1,
+            "virtualmachine_count": 0,
+            "vlan_count": 0
+        },
+        {
+            "id": 15,
+            "url": "http://localhost:8001/api/dcim/sites/15/",
+            "display_url": "http://localhost:8001/dcim/sites/15/",
+            "display": "JBB Branch 104",
+            "name": "JBB Branch 104",
+            "slug": "jbb-branch-104",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 33,
+                "url": "http://localhost:8001/api/dcim/regions/33/",
+                "display": "Wisconsin",
+                "name": "Wisconsin",
+                "slug": "us-wi",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 10,
+                "url": "http://localhost:8001/api/tenancy/tenants/10/",
+                "display": "Jimbob's Banking & Trust",
+                "name": "Jimbob's Banking & Trust",
+                "slug": "jimbobs-banking-trust",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "7 Indian Spring Lane\r\nMenasha, WI 54952",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 6,
+                    "url": "http://localhost:8001/api/extras/tags/6/",
+                    "display_url": "http://localhost:8001/extras/tags/6/",
+                    "display": "Foxtrot",
+                    "name": "Foxtrot",
+                    "slug": "foxtrot",
+                    "color": "9c27b0"
+                },
+                {
+                    "id": 19,
+                    "url": "http://localhost:8001/api/extras/tags/19/",
+                    "display_url": "http://localhost:8001/extras/tags/19/",
+                    "display": "Sierra",
+                    "name": "Sierra",
+                    "slug": "sierra",
+                    "color": "ffc107"
+                },
+                {
+                    "id": 20,
+                    "url": "http://localhost:8001/api/extras/tags/20/",
+                    "display_url": "http://localhost:8001/extras/tags/20/",
+                    "display": "Tango",
+                    "name": "Tango",
+                    "slug": "tango",
+                    "color": "ff9800"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2021-03-10T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.573000Z",
+            "circuit_count": 0,
+            "device_count": 0,
+            "prefix_count": 0,
+            "rack_count": 0,
+            "virtualmachine_count": 0,
+            "vlan_count": 4
+        },
+        {
+            "id": 16,
+            "url": "http://localhost:8001/api/dcim/sites/16/",
+            "display_url": "http://localhost:8001/dcim/sites/16/",
+            "display": "JBB Branch 109",
+            "name": "JBB Branch 109",
+            "slug": "jbb-branch-109",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 64,
+                "url": "http://localhost:8001/api/dcim/regions/64/",
+                "display": "Virginia",
+                "name": "Virginia",
+                "slug": "us-va",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 10,
+                "url": "http://localhost:8001/api/tenancy/tenants/10/",
+                "display": "Jimbob's Banking & Trust",
+                "name": "Jimbob's Banking & Trust",
+                "slug": "jimbobs-banking-trust",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "14 South Mill Pond Ave.\r\nAnnandale, VA 22003",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 10,
+                    "url": "http://localhost:8001/api/extras/tags/10/",
+                    "display_url": "http://localhost:8001/extras/tags/10/",
+                    "display": "Juliett",
+                    "name": "Juliett",
+                    "slug": "juliett",
+                    "color": "03a9f4"
+                },
+                {
+                    "id": 17,
+                    "url": "http://localhost:8001/api/extras/tags/17/",
+                    "display_url": "http://localhost:8001/extras/tags/17/",
+                    "display": "Quebec",
+                    "name": "Quebec",
+                    "slug": "quebec",
+                    "color": "cddc39"
+                },
+                {
+                    "id": 21,
+                    "url": "http://localhost:8001/api/extras/tags/21/",
+                    "display_url": "http://localhost:8001/extras/tags/21/",
+                    "display": "Uniform",
+                    "name": "Uniform",
+                    "slug": "uniform",
+                    "color": "ff5722"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2021-03-10T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.585000Z",
+            "circuit_count": 0,
+            "device_count": 0,
+            "prefix_count": 0,
+            "rack_count": 0,
+            "virtualmachine_count": 0,
+            "vlan_count": 4
+        },
+        {
+            "id": 17,
+            "url": "http://localhost:8001/api/dcim/sites/17/",
+            "display_url": "http://localhost:8001/dcim/sites/17/",
+            "display": "JBB Branch 115",
+            "name": "JBB Branch 115",
+            "slug": "jbb-branch-115",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 44,
+                "url": "http://localhost:8001/api/dcim/regions/44/",
+                "display": "Rhode Island",
+                "name": "Rhode Island",
+                "slug": "us-ri",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 10,
+                "url": "http://localhost:8001/api/tenancy/tenants/10/",
+                "display": "Jimbob's Banking & Trust",
+                "name": "Jimbob's Banking & Trust",
+                "slug": "jimbobs-banking-trust",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "44 Blue Spring Dr.\r\nWest Warwick, RI 02893",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 16,
+                    "url": "http://localhost:8001/api/extras/tags/16/",
+                    "display_url": "http://localhost:8001/extras/tags/16/",
+                    "display": "Papa",
+                    "name": "Papa",
+                    "slug": "papa",
+                    "color": "8bc34a"
+                },
+                {
+                    "id": 17,
+                    "url": "http://localhost:8001/api/extras/tags/17/",
+                    "display_url": "http://localhost:8001/extras/tags/17/",
+                    "display": "Quebec",
+                    "name": "Quebec",
+                    "slug": "quebec",
+                    "color": "cddc39"
+                },
+                {
+                    "id": 25,
+                    "url": "http://localhost:8001/api/extras/tags/25/",
+                    "display_url": "http://localhost:8001/extras/tags/25/",
+                    "display": "Yankee",
+                    "name": "Yankee",
+                    "slug": "yankee",
+                    "color": "607d8b"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2021-03-10T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.597000Z",
+            "circuit_count": 0,
+            "device_count": 0,
+            "prefix_count": 0,
+            "rack_count": 0,
+            "virtualmachine_count": 0,
+            "vlan_count": 4
+        }
+    ]
+}

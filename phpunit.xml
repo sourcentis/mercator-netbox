@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="./vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Feature">
+            <directory>./tests/Feature</directory>
+        </testsuite>
+        <testsuite name="Unit">
+            <directory>./tests/Unit</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <!-- Indépendant du .env local : tous les niveaux de log sont émis (et vérifiés par
+             les tests), sans écrire dans storage/logs. -->
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="LOG_LEVEL" value="debug" force="true"/>
+        <env name="LOG_CHANNEL" value="null" force="true"/>
+    </php>
+    <source>
+        <include>
+            <directory>./app</directory>
+        </include>
+    </source>
+</phpunit>

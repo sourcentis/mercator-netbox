@@ -1,0 +1,60 @@
+{
+    "name": "sourcentis/mercator-netbox",
+    "description": "Connecteur NetBox → Mercator (synchronisation unidirectionnelle de l'inventaire NetBox vers la cartographie du SI Mercator).",
+    "keywords": [
+        "mercator",
+        "netbox",
+        "cmdb",
+        "cartographie",
+        "laravel zero",
+        "cli"
+    ],
+    "homepage": "https://github.com/sourcentis/mercator-netbox",
+    "type": "project",
+    "license": "GPL-3.0-or-later",
+    "support": {
+        "issues": "https://github.com/sourcentis/mercator-netbox/issues",
+        "source": "https://github.com/sourcentis/mercator-netbox"
+    },
+    "authors": [
+        {
+            "name": "Sourcentis"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "illuminate/http": "^12.17",
+        "illuminate/log": "^12.17",
+        "laravel-zero/framework": "^12.0.2"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.25.1",
+        "mockery/mockery": "^1.6.12",
+        "pestphp/pest": "^4.7"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "optimize-autoloader": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "bin": [
+        "application"
+    ]
+}

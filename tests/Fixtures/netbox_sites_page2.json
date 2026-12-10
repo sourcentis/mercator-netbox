@@ -1,0 +1,350 @@
+{
+    "count": 24,
+    "next": null,
+    "previous": "http://localhost:8001/api/dcim/sites/?limit=20",
+    "results": [
+        {
+            "id": 18,
+            "url": "http://localhost:8001/api/dcim/sites/18/",
+            "display_url": "http://localhost:8001/dcim/sites/18/",
+            "display": "JBB Branch 120",
+            "name": "JBB Branch 120",
+            "slug": "jbb-branch-120",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 43,
+                "url": "http://localhost:8001/api/dcim/regions/43/",
+                "display": "New York",
+                "name": "New York",
+                "slug": "us-ny",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 10,
+                "url": "http://localhost:8001/api/tenancy/tenants/10/",
+                "display": "Jimbob's Banking & Trust",
+                "name": "Jimbob's Banking & Trust",
+                "slug": "jimbobs-banking-trust",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "682 Marlborough Street\r\nHicksville, NY 11801",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 10,
+                    "url": "http://localhost:8001/api/extras/tags/10/",
+                    "display_url": "http://localhost:8001/extras/tags/10/",
+                    "display": "Juliett",
+                    "name": "Juliett",
+                    "slug": "juliett",
+                    "color": "03a9f4"
+                },
+                {
+                    "id": 19,
+                    "url": "http://localhost:8001/api/extras/tags/19/",
+                    "display_url": "http://localhost:8001/extras/tags/19/",
+                    "display": "Sierra",
+                    "name": "Sierra",
+                    "slug": "sierra",
+                    "color": "ffc107"
+                },
+                {
+                    "id": 20,
+                    "url": "http://localhost:8001/api/extras/tags/20/",
+                    "display_url": "http://localhost:8001/extras/tags/20/",
+                    "display": "Tango",
+                    "name": "Tango",
+                    "slug": "tango",
+                    "color": "ff9800"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2021-03-10T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.609000Z",
+            "circuit_count": 0,
+            "device_count": 0,
+            "prefix_count": 0,
+            "rack_count": 0,
+            "virtualmachine_count": 0,
+            "vlan_count": 4
+        },
+        {
+            "id": 19,
+            "url": "http://localhost:8001/api/dcim/sites/19/",
+            "display_url": "http://localhost:8001/dcim/sites/19/",
+            "display": "JBB Branch 127",
+            "name": "JBB Branch 127",
+            "slug": "jbb-branch-127",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 35,
+                "url": "http://localhost:8001/api/dcim/regions/35/",
+                "display": "Florida",
+                "name": "Florida",
+                "slug": "us-fl",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 10,
+                "url": "http://localhost:8001/api/tenancy/tenants/10/",
+                "display": "Jimbob's Banking & Trust",
+                "name": "Jimbob's Banking & Trust",
+                "slug": "jimbobs-banking-trust",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "7730 Summerhouse St.\r\nOrange Park, FL 32065",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 2,
+                    "url": "http://localhost:8001/api/extras/tags/2/",
+                    "display_url": "http://localhost:8001/extras/tags/2/",
+                    "display": "Bravo",
+                    "name": "Bravo",
+                    "slug": "bravo",
+                    "color": "f44336"
+                },
+                {
+                    "id": 12,
+                    "url": "http://localhost:8001/api/extras/tags/12/",
+                    "display_url": "http://localhost:8001/extras/tags/12/",
+                    "display": "Lima",
+                    "name": "Lima",
+                    "slug": "lima",
+                    "color": "009688"
+                },
+                {
+                    "id": 26,
+                    "url": "http://localhost:8001/api/extras/tags/26/",
+                    "display_url": "http://localhost:8001/extras/tags/26/",
+                    "display": "Zulu",
+                    "name": "Zulu",
+                    "slug": "zulu",
+                    "color": "111111"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2021-03-10T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.621000Z",
+            "circuit_count": 0,
+            "device_count": 0,
+            "prefix_count": 0,
+            "rack_count": 0,
+            "virtualmachine_count": 0,
+            "vlan_count": 4
+        },
+        {
+            "id": 20,
+            "url": "http://localhost:8001/api/dcim/sites/20/",
+            "display_url": "http://localhost:8001/dcim/sites/20/",
+            "display": "JBB Branch 133",
+            "name": "JBB Branch 133",
+            "slug": "jbb-branch-133",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 43,
+                "url": "http://localhost:8001/api/dcim/regions/43/",
+                "display": "New York",
+                "name": "New York",
+                "slug": "us-ny",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": {
+                "id": 2,
+                "url": "http://localhost:8001/api/dcim/site-groups/2/",
+                "display": "Branch Offices",
+                "name": "Branch Offices",
+                "slug": "branch-offices",
+                "description": "",
+                "site_count": 0,
+                "_depth": 1
+            },
+            "tenant": {
+                "id": 10,
+                "url": "http://localhost:8001/api/tenancy/tenants/10/",
+                "display": "Jimbob's Banking & Trust",
+                "name": "Jimbob's Banking & Trust",
+                "slug": "jimbobs-banking-trust",
+                "description": ""
+            },
+            "facility": "",
+            "time_zone": null,
+            "description": "",
+            "physical_address": "1 Old Union Ave.\r\nTroy, NY 12180",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 5,
+                    "url": "http://localhost:8001/api/extras/tags/5/",
+                    "display_url": "http://localhost:8001/extras/tags/5/",
+                    "display": "Echo",
+                    "name": "Echo",
+                    "slug": "echo",
+                    "color": "ff66ff"
+                },
+                {
+                    "id": 10,
+                    "url": "http://localhost:8001/api/extras/tags/10/",
+                    "display_url": "http://localhost:8001/extras/tags/10/",
+                    "display": "Juliett",
+                    "name": "Juliett",
+                    "slug": "juliett",
+                    "color": "03a9f4"
+                },
+                {
+                    "id": 11,
+                    "url": "http://localhost:8001/api/extras/tags/11/",
+                    "display_url": "http://localhost:8001/extras/tags/11/",
+                    "display": "Kilo",
+                    "name": "Kilo",
+                    "slug": "kilo",
+                    "color": "00bcd4"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2021-03-10T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.634000Z",
+            "circuit_count": 0,
+            "device_count": 0,
+            "prefix_count": 0,
+            "rack_count": 0,
+            "virtualmachine_count": 0,
+            "vlan_count": 4
+        },
+        {
+            "id": 21,
+            "url": "http://localhost:8001/api/dcim/sites/21/",
+            "display_url": "http://localhost:8001/dcim/sites/21/",
+            "display": "MDF",
+            "name": "MDF",
+            "slug": "ncsu-065",
+            "status": {
+                "value": "active",
+                "label": "Active"
+            },
+            "region": {
+                "id": 40,
+                "url": "http://localhost:8001/api/dcim/regions/40/",
+                "display": "North Carolina",
+                "name": "North Carolina",
+                "slug": "us-nc",
+                "description": "",
+                "site_count": 0,
+                "_depth": 2
+            },
+            "group": null,
+            "tenant": {
+                "id": 13,
+                "url": "http://localhost:8001/api/tenancy/tenants/13/",
+                "display": "NC State University",
+                "name": "NC State University",
+                "slug": "nc-state",
+                "description": ""
+            },
+            "facility": "065",
+            "time_zone": null,
+            "description": "Main Distribution Frame",
+            "physical_address": "401 Dan Allen Dr., Raleigh, NC 27607",
+            "shipping_address": "",
+            "latitude": null,
+            "longitude": null,
+            "owner": null,
+            "comments": "",
+            "asns": [],
+            "tags": [
+                {
+                    "id": 8,
+                    "url": "http://localhost:8001/api/extras/tags/8/",
+                    "display_url": "http://localhost:8001/extras/tags/8/",
+                    "display": "Hotel",
+                    "name": "Hotel",
+                    "slug": "hotel",
+                    "color": "3f51b5"
+                },
+                {
+                    "id": 17,
+                    "url": "http://localhost:8001/api/extras/tags/17/",
+                    "display_url": "http://localhost:8001/extras/tags/17/",
+                    "display": "Quebec",
+                    "name": "Quebec",
+                    "slug": "quebec",
+                    "color": "cddc39"
+                },
+                {
+                    "id": 26,
+                    "url": "http://localhost:8001/api/extras/tags/26/",
+                    "display_url": "http://localhost:8001/extras/tags/26/",
+                    "display": "Zulu",
+                    "name": "Zulu",
+                    "slug": "zulu",
+                    "color": "111111"
+                }
+            ],
+            "custom_fields": {},
+            "created": "2021-04-02T00:00:00Z",
+            "last_updated": "2021-12-30T15:45:37.647000Z",
+            "circuit_count": 3,
+            "device_count": 14,
+            "prefix_count": 0,
+            "rack_count": 26,
+            "virtualmachine_count": 0,
+            "vlan_count": 0
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+/vendor
+/.idea
+/.vscode
+/.vagrant
+.phpunit.result.cache
+.env
+storage/logs/*.log
+/builds
+.claude/settings.local.json
+.netbox-token
+/.cache
