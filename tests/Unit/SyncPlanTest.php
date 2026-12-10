@@ -1,5 +1,6 @@
 <?php
 
+use App\Commands\NetboxSyncCommand;
 use App\Services\Netbox\SyncPlan;
 
 // ── Ordre d'exécution et sélection des types (§8) ────────────────────────────
@@ -67,4 +68,16 @@ it('ne signale pas les liens sans rapport avec les types demandés', function ()
 
 it('exécute toujours un lien demandé explicitement', function () {
     expect((new SyncPlan)->resolve(['physical_links'])['types'])->toBe(['physical_links']);
+});
+
+it('a une implémentation pour chaque type de l\'ordre imposé', function () {
+    $command = new ReflectionClass(NetboxSyncCommand::class);
+    $implemented = array_merge(
+        array_keys($command->getProperty('handlers')->getDefaultValue()),
+        array_keys($command->getProperty('links')->getDefaultValue()),
+        ['physical_links'],
+    );
+
+    expect(array_diff(SyncPlan::ORDER, $implemented))->toBe([])
+        ->and(array_diff($implemented, SyncPlan::ORDER))->toBe([]);
 });

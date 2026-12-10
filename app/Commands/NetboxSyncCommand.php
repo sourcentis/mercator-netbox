@@ -262,13 +262,6 @@ class NetboxSyncCommand extends Command
                 continue;
             }
 
-            if (! isset($this->handlers[$type])) {
-                $this->warn('  Type non encore disponible dans cette version du connecteur — ignoré');
-                $this->line('');
-
-                continue;
-            }
-
             // Type d'équipement sans rôle routé : ignoré, sans quoi ses objets Mercator non
             // tagués (gérés à la main ou par une autre source) seraient marqués [OLD].
             if (in_array($type, SyncPlan::DEVICE_TYPES, true) && $router->rolesFor($type) === []) {

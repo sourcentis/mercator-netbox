@@ -10,7 +10,6 @@
 ## Table des matières
 
 - [À propos](#à-propos)
-- [État d'avancement](#état-davancement)
 - [Architecture](#architecture)
 - [Prérequis](#prérequis)
 - [Installation](#installation)
@@ -62,25 +61,6 @@ Les objets présents dans Mercator mais absents de NetBox sont traités selon le
 
 ---
 
-## État d'avancement
-
-Le connecteur est développé par incréments, chacun livré avec ses tests :
-
-| Incrément | Contenu | État |
-|---|---|---|
-| a | Squelette, stacks Docker NetBox / Mercator, clients NetBox et Mercator, commande `netbox:sync` (options, ordre, connexions) | ✅ disponible |
-| b | `sites`, `locations`, `racks` (service de synchronisation, homonymes, orphelins) | ✅ disponible |
-| c | Devices : neuf types d'équipements, routage par rôle | ✅ disponible |
-| d | `clusters`, `logical_servers`, `vm_links`, `cluster_links` (liens fusionnés avec ceux des autres sources) | ✅ disponible |
-| e | `vlans`, `subnetworks` (parents des préfixes, VLAN) | ✅ disponible |
-| f | `physical_links` (câbles, breakout, alimentation en option) | ✅ disponible |
-| g | `tenant_groups`, `tenants`, `owner_groups`, `owners`, `owner_id` / `responsible_id` | ✅ disponible |
-| h | `networks` (VRF, opt-in), `network_id` des sous-réseaux | ✅ disponible |
-
-Tant qu'un type n'est pas disponible, `netbox:sync` l'affiche avec la mention « Type non encore disponible dans cette version du connecteur — ignoré », sans erreur. Ce document décrit le comportement cible.
-
----
-
 ## Architecture
 
 Le connecteur repose sur le patron **Strategy** : chaque type d'objet est géré par un Handler + un Mapper indépendants, orchestrés par un service central.
@@ -96,20 +76,21 @@ NetboxSyncService            — Orchestration : récupération, filtres, récon
   │   ├── SiteSyncHandler               dcim/sites                      → sites
   │   ├── LocationSyncHandler           dcim/locations                  → buildings
   │   ├── RackSyncHandler               dcim/racks                      → bays
-  │   ├── TenantGroupSyncHandler        tenancy/tenant-groups           → entities ({NETBOX-TENANTGROUP})
-  │   ├── TenantSyncHandler             tenancy/tenants                 → entities ({NETBOX-TENANT})
-  │   ├── OwnerGroupSyncHandler         users/owner-groups              → entities ({NETBOX-OWNERGROUP})
-  │   ├── OwnerSyncHandler              users/owners                    → entities ({NETBOX-OWNER})
+  │   ├── Entities/TenantGroupSyncHandler  tenancy/tenant-groups        → entities ({NETBOX-TENANTGROUP})
+  │   ├── Entities/TenantSyncHandler    tenancy/tenants                 → entities ({NETBOX-TENANT})
+  │   ├── Entities/OwnerGroupSyncHandler   users/owner-groups           → entities ({NETBOX-OWNERGROUP})
+  │   ├── Entities/OwnerSyncHandler     users/owners                    → entities ({NETBOX-OWNER})
   │   ├── VrfSyncHandler                ipam/vrfs                       → networks (opt-in)
   │   ├── VlanSyncHandler               ipam/vlans                      → vlans
   │   ├── PrefixSyncHandler             ipam/prefixes                   → subnetworks
-  │   ├── Device…SyncHandler (×9)       dcim/devices (routage par rôle) → physical-switches, physical-routers,
+  │   ├── Devices/…SyncHandler (×9)     dcim/devices (routage par rôle) → physical-switches, physical-routers,
   │   │                                                                   physical-security-devices, physical-servers,
   │   │                                                                   storage-devices, wifi-terminals,
   │   │                                                                   peripherals, phones, workstations
   │   ├── ClusterSyncHandler            virtualization/clusters         → clusters
   │   └── VirtualMachineSyncHandler     virtualization/virtual-machines → logical-servers
   └── Mapper                  — Transformation champ à champ NetBox → Mercator (pure, sans I/O)
+PrefixTree                   — Préfixe parent de chaque préfixe (même VRF, recherche linéaire)
 Links/
   ├── VmLinkSyncService       — VM ↔ serveur physique hôte et cluster
   ├── ClusterLinkSyncService  — cluster ↔ serveurs physiques membres
@@ -121,6 +102,20 @@ MercatorClient               — Client HTTP Mercator (API REST, Bearer token) �
 **Clé de réconciliation** : chaque objet Mercator issu de NetBox porte, dans son champ `ext_refs`, le tag `{NETBOX}<id>`, où `<id>` est l'identifiant interne NetBox de l'objet source. `ext_refs` est multivalué, séparé par `|` (ex. `{GLPI}42|{NETBOX}17`) : les références des autres sources sont **toujours préservées**. La correspondance se fait d'abord par tag, puis, pour les objets pas encore tagués (premier run, objet créé à la main), par nom (`strtolower(trim(name))`) ; le tag est alors posé. Un renommage côté NetBox continue donc de cibler le même enregistrement Mercator. `ext_refs` est calculé de façon centralisée par `NetboxSyncService`, jamais par les Mappers.
 
 **Tags distincts sur un endpoint partagé** : les identifiants NetBox sont uniques **par modèle** (un site 3 et un device 3 coexistent). Chaque endpoint Mercator n'est alimenté que par un modèle NetBox et le tag `{NETBOX}` suffit, sauf pour les Entités, alimentées par quatre modèles : chacun a son tag (`{NETBOX-TENANTGROUP}`, `{NETBOX-TENANT}`, `{NETBOX-OWNERGROUP}`, `{NETBOX-OWNER}`). La réconciliation et le nettoyage d'un handler ignorent les objets tagués par un autre.
+
+**Contrats optionnels d'un handler** (`app/Services/Netbox/Contracts/`) : le service central adapte son traitement selon les interfaces qu'implémente le handler.
+
+| Contrat | Effet |
+|---|---|
+| `SupportsCustomExtRefsTag` | tag `ext_refs` propre au handler (Entités) |
+| `DisambiguatesHomonymNames` | homonymes NetBox suffixés par `homonymLabels()`, calculés sur toute la population NetBox |
+| `RestrictsNameFallback` | repli par nom limité (ex. même site pour les locations) |
+| `SupportsBayResolution`, `SupportsVlanResolution`, `SupportsNetworkResolution` | charge l'index des baies, VLAN ou réseaux Mercator pour le mapper |
+| `PreparesContext` | données calculées sur l'ensemble du type avant le mapping (parents des préfixes) |
+| `YieldsSharedRecords` | sur un objet partagé avec un modèle prioritaire, n'ajoute que son tag |
+| `ReportsOrphans` | objets jamais supprimés ni renommés : orphelins seulement signalés |
+
+`owner_id` / `responsible_id` sont ajoutés par le service à tous les endpoints sauf `entities` (`Concerns\AppliesOwnership`), `ext_refs` et `perimeter_id` à tous.
 
 **Traçabilité** : l'identifiant NetBox n'est jamais inscrit dans `description` ; il est uniquement porté par `ext_refs`.
 
@@ -963,19 +958,24 @@ class PowerPanelMapper
 ```php
 class PowerPanelSyncHandler implements SyncHandler
 {
+    use AppliesSiteScope; // netboxScopeParams() : --site, --tenant, NETBOX_TAGS
+
     public function __construct(private readonly PowerPanelMapper $mapper) {}
-    public function netboxEndpoint(): string      { return 'dcim/power-panels'; }
-    public function mercatorEndpoint(): string    { return 'power-panels'; }
-    public function netboxQueryParams(): array    { return []; }
-    public function processOrphans(): bool        { return true; }
-    public function filterItem(array $item): bool { return true; }
+    public function netboxEndpoint(): string        { return 'dcim/power-panels'; }
+    public function mercatorEndpoint(): string      { return 'power-panels'; }
+    public function netboxQueryParams(): array      { return []; }
+    public function netboxStatusFamily(): ?string   { return null; } // pas de statut sur ce modèle
+    public function processOrphans(): bool          { return true; }
+    public function filterItem(array $item): bool   { return true; }
     public function map(array $item, array $context): array { return $this->mapper->map($item, $context); }
 }
 ```
 
-**3. Enregistrer** le mapper et le handler en singletons dans `AppServiceProvider::register()`.
+Implémentez au besoin les [contrats optionnels](#architecture) (homonymes, références à résoudre…).
 
-**4. Déclarer le type** dans `SyncPlan::ORDER` (à sa place dans l'ordre des dépendances, et dans `SyncPlan::OPT_IN` s'il ne doit pas faire partie de la synchronisation complète) et dans la table des handlers de `NetboxSyncCommand`. Ajoutez la permission **View** correspondante côté NetBox.
+**3. Rien à enregistrer** : handlers et mappers sont construits par le conteneur (injection automatique). Seul un service à état partagé pendant le run se déclare en singleton dans `AppServiceProvider` (comme `DeviceRoleRouter`).
+
+**4. Déclarer le type** dans `SyncPlan::ORDER` (à sa place dans l'ordre des dépendances, et dans `SyncPlan::OPT_IN` s'il ne doit pas faire partie de la synchronisation complète) et dans la table des handlers de `NetboxSyncCommand` (le test `SyncPlanTest` vérifie que les deux concordent). Ajoutez le modèle aux permissions **View** du jeton (`./netbox.sh token`, et la documentation [Configuration côté NetBox](#configuration-côté-netbox)).
 
 ---
 
