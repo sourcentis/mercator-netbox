@@ -24,22 +24,40 @@ trait ReadsNetboxExtRefs
 
     /**
      * ext_refs à envoyer : références des autres sources (et des autres tags NetBox)
-     * préservées dans leur ordre, puis "<tag><id>" ; une référence existante de ce tag
-     * est remplacée.
+     * préservées dans leur ordre ; une référence existante de ce tag est remplacée à sa
+     * place, sinon "<tag><id>" est ajouté à la fin. Garder la place est nécessaire : deux
+     * handlers partageant un objet (tenant et owner homonymes) se renverraient sinon
+     * l'ordre des tags à chaque run.
      */
     protected function withNetboxRef(?string $existing, string $tag, string $netboxId): string
     {
-        $others = [];
+        $refs = [];
+        $placed = false;
 
         foreach (explode('|', (string) $existing) as $ref) {
             $ref = trim($ref);
 
-            if ($ref !== '' && ! (str_starts_with($ref, $tag) && ctype_digit(substr($ref, strlen($tag))))) {
-                $others[] = $ref;
+            if ($ref === '') {
+                continue;
             }
+
+            if (str_starts_with($ref, $tag) && ctype_digit(substr($ref, strlen($tag)))) {
+                if (! $placed) {
+                    $refs[] = $tag.$netboxId;
+                    $placed = true;
+                }
+
+                continue;
+            }
+
+            $refs[] = $ref;
         }
 
-        return implode('|', [...$others, $tag.$netboxId]);
+        if (! $placed) {
+            $refs[] = $tag.$netboxId;
+        }
+
+        return implode('|', $refs);
     }
 
     /**

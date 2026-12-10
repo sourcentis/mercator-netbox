@@ -319,6 +319,56 @@ PYTHON
     echo -e "  ${YELLOW}Copiez cette ligne dans .env (conservée dans $(basename "$TOKEN_FILE")).${NC}"
 }
 
+# Ajoute au jeu de démo des owners NetBox (≥ 4.5), absents de netbox-demo-data, pour
+# tester owner_groups / owners / responsible_id. Idempotent : relancer ne crée rien de
+# plus et réapplique les affectations.
+cmd_seed_owners() {
+    check_compose_file
+    require_running
+    echo -e "${YELLOW}» Création des owners de test...${NC}"
+    netbox_python <<'PYTHON' | grep '^OWNERS'
+from django.db.models import Q
+from dcim.models import Cable, Device, Rack, Site
+from ipam.models import VLAN, Prefix
+from tenancy.models import Tenant
+from users.models import Owner, OwnerGroup, User
+from virtualization.models import Cluster, VirtualMachine
+
+exploitation, _ = OwnerGroup.objects.get_or_create(name="Exploitation", defaults={"description": "Équipes d'exploitation"})
+securite, _ = OwnerGroup.objects.get_or_create(name="Sécurité")
+
+def owner(name, group=None, description=""):
+    o, _ = Owner.objects.get_or_create(name=name, defaults={"group": group, "description": description})
+    return o
+
+reseau = owner("Équipe réseau", exploitation, "Réseau LAN / WAN")
+systemes = owner("Équipe systèmes", exploitation)
+soc = owner("SOC", securite, "Centre opérationnel de sécurité")
+# Homonyme du tenant « Initech » : partage la même Entité Mercator.
+initech = owner("Initech")
+
+admin = User.objects.filter(is_superuser=True).first()
+if admin:
+    reseau.users.add(admin)
+
+network_roles = Q(role__slug__icontains="switch") | Q(role__slug__icontains="router")
+Device.objects.filter(network_roles).update(owner=reseau)
+Device.objects.filter(role__slug__icontains="server").update(owner=systemes)
+VLAN.objects.update(owner=reseau)
+Prefix.objects.update(owner=reseau)
+Cable.objects.update(owner=reseau)
+Cluster.objects.update(owner=systemes)
+VirtualMachine.objects.update(owner=systemes)
+Site.objects.filter(slug="dm-akron").update(owner=soc)
+Rack.objects.filter(site__slug="dm-akron").update(owner=soc)
+Tenant.objects.filter(slug="dunder-mifflin").update(owner=initech)
+
+print(f"OWNERS groupes={OwnerGroup.objects.count()} owners={Owner.objects.count()} "
+      f"devices={Device.objects.filter(owner__isnull=False).count()} vms={VirtualMachine.objects.filter(owner__isnull=False).count()}")
+PYTHON
+    echo -e "  ${GREEN}✔${NC} Owners de test en place"
+}
+
 # Charge le jeu de démonstration officiel (netbox-community/netbox-demo-data)
 # correspondant à la version épinglée. REMPLACE toute la base NetBox.
 cmd_seed() {
@@ -391,6 +441,7 @@ cmd_help() {
     echo -e "  ${GREEN}update${NC}          Retirer l'image épinglée et recréer les conteneurs"
     echo -e "  ${GREEN}token${NC}           Créer (ou afficher) le jeton API lecture seule du connecteur"
     echo -e "  ${GREEN}seed${NC} [--yes]    Charger le jeu de démo netbox-demo-data (remplace la base)"
+    echo -e "  ${GREEN}seed-owners${NC}     Ajouter au jeu de démo des owners de test (NetBox ≥ 4.5)"
     echo ""
     echo "Fichier compose : $COMPOSE_FILE"
 }
@@ -417,7 +468,7 @@ acquire_lock() {
 }
 
 case "$COMMAND" in
-    start|stop|restart|down|update|seed|token) acquire_lock ;;
+    start|stop|restart|down|update|seed|seed-owners|token) acquire_lock ;;
 esac
 
 case "$COMMAND" in
@@ -431,6 +482,7 @@ case "$COMMAND" in
     update)  cmd_update ;;
     token)   cmd_token ;;
     seed)    cmd_seed "$@" ;;
+    seed-owners) cmd_seed_owners ;;
     help|--help|-h) cmd_help ;;
     *)
         echo -e "${RED}[ERROR]${NC} Commande inconnue : '$COMMAND'"

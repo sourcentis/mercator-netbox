@@ -8,8 +8,8 @@ it('exécute la synchronisation complète dans l\'ordre imposé, sans les types 
     $types = (new SyncPlan)->resolve([])['types'];
 
     expect($types)->toBe([
-        'sites', 'locations', 'racks',
         'tenant_groups', 'tenants', 'owner_groups', 'owners',
+        'sites', 'locations', 'racks',
         'vlans', 'subnetworks',
         'physical_switches', 'physical_routers', 'physical_security_devices', 'physical_servers',
         'storage_devices', 'wifi_terminals', 'peripherals', 'phones', 'workstations',

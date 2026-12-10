@@ -16,6 +16,10 @@ use App\Services\Netbox\Handlers\Devices\PhysicalSwitchSyncHandler;
 use App\Services\Netbox\Handlers\Devices\StorageDeviceSyncHandler;
 use App\Services\Netbox\Handlers\Devices\WifiTerminalSyncHandler;
 use App\Services\Netbox\Handlers\Devices\WorkstationSyncHandler;
+use App\Services\Netbox\Handlers\Entities\OwnerGroupSyncHandler;
+use App\Services\Netbox\Handlers\Entities\OwnerSyncHandler;
+use App\Services\Netbox\Handlers\Entities\TenantGroupSyncHandler;
+use App\Services\Netbox\Handlers\Entities\TenantSyncHandler;
 use App\Services\Netbox\Handlers\LocationSyncHandler;
 use App\Services\Netbox\Handlers\PrefixSyncHandler;
 use App\Services\Netbox\Handlers\RackSyncHandler;
@@ -55,6 +59,10 @@ class NetboxSyncCommand extends Command
         'sites' => SiteSyncHandler::class,
         'locations' => LocationSyncHandler::class,
         'racks' => RackSyncHandler::class,
+        'tenant_groups' => TenantGroupSyncHandler::class,
+        'tenants' => TenantSyncHandler::class,
+        'owner_groups' => OwnerGroupSyncHandler::class,
+        'owners' => OwnerSyncHandler::class,
         'vlans' => VlanSyncHandler::class,
         'subnetworks' => PrefixSyncHandler::class,
         'physical_switches' => PhysicalSwitchSyncHandler::class,

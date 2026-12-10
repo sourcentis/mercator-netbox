@@ -10,7 +10,7 @@ it('mappe un VLAN NetBox réel : numéro, rôle, site en description', function 
         'name' => 'Data',
         'vlan_id' => 100,
         'type' => 'Access - Data',
-        'description' => '"site" : "DM-Akron"<br>"tenant" : "Dunder-Mifflin, Inc."<br>"status" : "Active"',
+        'description' => '"site" : "DM-Akron"<br>"status" : "Active"',
     ]);
 });
 
@@ -37,7 +37,7 @@ it('mappe un préfixe NetBox réel : adresse, VLAN et parent résolus', function
         'type' => 'Access - Data',
         'vlan_id' => 41,
         'subnetwork_id' => 77,
-    ])->and($payload['description'])->toBe('"scope" : "DM-Akron"<br>"tenant" : "Dunder-Mifflin, Inc."<br>"status" : "Active"');
+    ])->and($payload['description'])->toBe('"scope" : "DM-Akron"<br>"status" : "Active"');
 });
 
 it('reporte le VRF dans la description et laisse vides VLAN et parent absents', function () {

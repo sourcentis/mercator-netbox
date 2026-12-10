@@ -25,7 +25,7 @@ it('mappe un site NetBox : nom et champs sans équivalent dans la description', 
         ->and($payload['description'])
         ->toContain('"status" : "Active"')
         ->toContain('"region" : "North Carolina"')
-        ->toContain('"tenant" : "NC State University"')
+        ->not->toContain('tenant')
         ->toContain('"facility" : "BUT"')
         ->toContain('"physical_address" : "3210 Faucette Dr., Raleigh, NC 27607"')
         ->toContain('"tags" : "Golf, Lima, X-ray"')

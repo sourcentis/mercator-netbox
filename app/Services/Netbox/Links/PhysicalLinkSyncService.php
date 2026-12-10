@@ -3,6 +3,7 @@
 namespace App\Services\Netbox\Links;
 
 use App\Services\Mercator\Contracts\MercatorClientInterface;
+use App\Services\Netbox\Concerns\AppliesOwnership;
 use App\Services\Netbox\Concerns\ComparesMercatorValues;
 use App\Services\Netbox\Concerns\FiltersMercatorPerimeter;
 use App\Services\Netbox\Concerns\ReadsNetboxExtRefs;
@@ -22,6 +23,8 @@ use Throwable;
  * Les extrémités sont résolues sur les devices déjà synchronisés (tag {NETBOX}<id du
  * device>, quel que soit l'endpoint où le device est routé).
  *
+ * tenant / owner du câble → owner_id / responsible_id (cf. AppliesOwnership).
+ *
  * Câbles ignorés (comptés) : extrémité de circuit ou d'arrivée électrique, câble
  * d'alimentation sans NETBOX_SYNC_POWER_CABLES, nombre de terminaisons différent de
  * part et d'autre, extrémité sur un device absent de Mercator. Un lien Mercator tagué
@@ -30,6 +33,7 @@ use Throwable;
  */
 class PhysicalLinkSyncService
 {
+    use AppliesOwnership;
     use ComparesMercatorValues;
     use FiltersMercatorPerimeter;
     use ReadsNetboxExtRefs;
@@ -103,6 +107,9 @@ class PhysicalLinkSyncService
             throw $e;
         }
 
+        $entities = $this->entityIndex($this->onlyPerimeter($mercator->getAll('entities'), $perimeterId));
+        $ownershipSupported = $this->ownershipSupported($existingLinks);
+
         $byKey = [];
         foreach ($existingLinks as $link) {
             if (($key = $this->linkKey($link['ext_refs'] ?? null)) !== null) {
@@ -140,7 +147,9 @@ class PhysicalLinkSyncService
 
                 $key = $cable['id'].'#'.$n;
                 $seen[$key] = true;
-                $this->upsert($mercator, $cable, $n, $this->mapper->map($cable, $a, $b, $src, $dest), $byKey[$key] ?? null, $label, $dryRun, $perimeterId, $stats);
+                $payload = $this->mapper->map($cable, $a, $b, $src, $dest);
+                $this->applyOwnership($payload, $cable, $entities, $ownershipSupported, self::ENDPOINT);
+                $this->upsert($mercator, $cable, $n, $payload, $byKey[$key] ?? null, $label, $dryRun, $perimeterId, $stats);
             }
         }
 

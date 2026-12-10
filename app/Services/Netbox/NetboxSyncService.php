@@ -3,17 +3,20 @@
 namespace App\Services\Netbox;
 
 use App\Services\Mercator\Contracts\MercatorClientInterface;
+use App\Services\Netbox\Concerns\AppliesOwnership;
 use App\Services\Netbox\Concerns\ComparesMercatorValues;
 use App\Services\Netbox\Concerns\FiltersMercatorPerimeter;
 use App\Services\Netbox\Concerns\ReadsNetboxExtRefs;
 use App\Services\Netbox\Contracts\DisambiguatesHomonymNames;
 use App\Services\Netbox\Contracts\NetboxClientInterface;
 use App\Services\Netbox\Contracts\PreparesContext;
+use App\Services\Netbox\Contracts\ReportsOrphans;
 use App\Services\Netbox\Contracts\RestrictsNameFallback;
 use App\Services\Netbox\Contracts\SupportsBayResolution;
 use App\Services\Netbox\Contracts\SupportsCustomExtRefsTag;
 use App\Services\Netbox\Contracts\SupportsVlanResolution;
 use App\Services\Netbox\Contracts\SyncHandler;
+use App\Services\Netbox\Contracts\YieldsSharedRecords;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
@@ -26,6 +29,7 @@ use Throwable;
  */
 class NetboxSyncService
 {
+    use AppliesOwnership;
     use ComparesMercatorValues;
     use FiltersMercatorPerimeter;
     use ReadsNetboxExtRefs;
@@ -53,7 +57,10 @@ class NetboxSyncService
      *
      * @var array<string, array<string, mixed>>
      */
-    private array $runRefs = ['sites' => [], 'buildings' => [], 'bays' => [], 'vlans' => [], 'subnetworks' => []];
+    private array $runRefs = ['sites' => [], 'buildings' => [], 'bays' => [], 'vlans' => [], 'subnetworks' => [], 'entities' => []];
+
+    /** Endpoint Mercator des Entités (sans owner_id / responsible_id). */
+    private const ENTITIES_ENDPOINT = 'entities';
 
     /**
      * Références résolues par tag seul : type de référence → [endpoint Mercator, marqueur du
@@ -174,6 +181,9 @@ class NetboxSyncService
             $context += $handler->prepareContext($homonymPopulation);
         }
 
+        $ownership = $endpoint !== self::ENTITIES_ENDPOINT;
+        $ownershipSupported = $ownership && $this->ownershipSupported($mercatorItems);
+
         // ── 3. Index de réconciliation ────────────────────────────────────────
         // Par tag ext_refs ({NETBOX}<id>) d'abord ; le nom (minuscules) ne sert que de
         // repli pour les objets Mercator pas encore tagués par ce handler.
@@ -209,6 +219,10 @@ class NetboxSyncService
                 $payload = $handler->map($item, $context);
                 $payload['name'] = $this->normalizeName($payload['name'] ?? null, $item, $endpoint);
 
+                if ($ownership) {
+                    $this->applyOwnership($payload, $item, $context['refs']['entities'], $ownershipSupported, $endpoint);
+                }
+
                 if (isset($homonymLabels[$netboxId])) {
                     $payload['name'] = $this->withNameSuffix($payload['name'], $homonymLabels[$netboxId]);
                     Log::debug("[{$endpoint}] Homonyme NetBox : {$label} (#{$netboxId}) → « {$payload['name']} »");
@@ -216,6 +230,12 @@ class NetboxSyncService
 
                 $existing = $byNetboxId[$netboxId]
                     ?? $this->nameFallback($handler, $payload, $untaggedByName[mb_strtolower($payload['name'])] ?? [], $matched);
+
+                if ($existing !== null && $handler instanceof YieldsSharedRecords && $this->carriesAnyTag($existing, $handler->yieldsTo())) {
+                    $payload['name'] = (string) $existing['name'];
+                    $payload = array_diff_key($payload, array_flip($handler->yieldedFields()));
+                    Log::debug("[{$endpoint}] {$label} (#{$netboxId}) partage l'objet Mercator « {$existing['name']} » avec un modèle prioritaire : seul le tag {$tag} est ajouté");
+                }
 
                 $this->reserveName($endpoint, $payload, $existing, $netboxId, $reservedNames);
 
@@ -257,7 +277,7 @@ class NetboxSyncService
                 // Index de références mis à jour en cours de boucle : les objets suivants du
                 // run (location enfant…) résolvent cet objet. Les noms sont réservés par
                 // reserveName() : un nom déjà pris n'est jamais renvoyé (pas de 422).
-                $this->indexReference($context, $endpoint, $netboxId, $mercatorId, $payload);
+                $this->indexReference($context, $endpoint, $netboxId, $mercatorId, $payload, $tag);
             } catch (Throwable $e) {
                 $stats['errors']++;
                 Log::error("[{$endpoint}] Erreur sur {$label} (#{$netboxId}) : ".$e->getMessage());
@@ -266,7 +286,9 @@ class NetboxSyncService
 
         // ── 5. Nettoyage des orphelins ────────────────────────────────────────
 
-        if ($handler->processOrphans()) {
+        if ($handler instanceof ReportsOrphans) {
+            $this->reportOrphans($endpoint, $mercatorItems, $matched, $outOfScopeIds, $tag);
+        } elseif ($handler->processOrphans()) {
             $this->cleanOrphans($mercator, $handler, $mercatorItems, $matched, $outOfScopeIds, $tag, $dryRun, $stats);
         }
 
@@ -376,8 +398,18 @@ class NetboxSyncService
             }
         }
 
+        // Entités issues de NetBox (owner_id, responsible_id, parent_entity_id).
+        $refs['entities'] = $this->entityIndex($load(self::ENTITIES_ENDPOINT));
+
         // Références de ce run (en dry-run, les seules connues pour les objets « créés »).
         foreach ($this->runRefs as $kind => $byTag) {
+            if ($kind === 'entities') {
+                foreach ($byTag as $entityTag => $ids) {
+                    $refs['entities'][$entityTag] = $ids + $refs['entities'][$entityTag];
+                }
+
+                continue;
+            }
             $refs[$kind]['by_tag'] = $byTag + $refs[$kind]['by_tag'];
         }
 
@@ -388,8 +420,15 @@ class NetboxSyncService
      * Après création / mise à jour : rend l'objet résolvable par les objets suivants du
      * même run (location enfant → bâtiment parent créé à l'instant).
      */
-    private function indexReference(array &$context, string $endpoint, string $netboxId, int $mercatorId, array $payload): void
+    private function indexReference(array &$context, string $endpoint, string $netboxId, int $mercatorId, array $payload, string $tag): void
     {
+        if ($endpoint === self::ENTITIES_ENDPOINT) {
+            $context['refs']['entities'][$tag][$netboxId] = $mercatorId;
+            $this->runRefs['entities'][$tag][$netboxId] = $mercatorId;
+
+            return;
+        }
+
         [$kind, $value] = match ($endpoint) {
             'sites' => ['sites', $mercatorId],
             'buildings' => ['buildings', ['id' => $mercatorId, 'site_id' => $payload['site_id'] ?? null]],
@@ -554,6 +593,34 @@ class NetboxSyncService
     // -------------------------------------------------------------------------
     // Orphelins
     // -------------------------------------------------------------------------
+
+    /**
+     * Objets Mercator tagués par ce handler dont la source a disparu de NetBox : signalés,
+     * jamais supprimés ni renommés (cf. ReportsOrphans).
+     */
+    private function reportOrphans(string $endpoint, array $mercatorItems, array $matched, ?array $outOfScopeIds, string $tag): void
+    {
+        foreach ($mercatorItems as $item) {
+            $netboxId = $this->extractNetboxId($item['ext_refs'] ?? null, $tag);
+
+            if ($netboxId === null || isset($matched[$item['id']]) || isset($outOfScopeIds[$netboxId])) {
+                continue;
+            }
+
+            Log::warning("[{$endpoint}] « {$item['name']} » : {$tag}{$netboxId} absent de NetBox — objet conservé (jamais supprimé par le connecteur), à vérifier");
+        }
+    }
+
+    private function carriesAnyTag(array $item, array $tags): bool
+    {
+        foreach ($tags as $tag) {
+            if ($this->extractNetboxId($item['ext_refs'] ?? null, $tag) !== null) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /**
      * Objet Mercator non réconcilié pendant ce run, selon NETBOX_ORPHANS :

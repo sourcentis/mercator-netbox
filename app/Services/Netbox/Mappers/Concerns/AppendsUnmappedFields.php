@@ -6,12 +6,13 @@ trait AppendsUnmappedFields
 {
     /**
      * Champs NetBox jamais reportés dans la description : métadonnées, identifiants,
-     * champs portés nativement par tous les mappers (name, description, comments) et
-     * données volumineuses sans intérêt pour la cartographie.
+     * champs portés nativement par tous les mappers (name, description, comments), tenant
+     * et owner (owner_id / responsible_id, ou description sur un Mercator ancien : cf.
+     * AppliesOwnership) et données volumineuses sans intérêt pour la cartographie.
      */
     private static array $netboxSkipAlways = [
         'id', 'url', 'display_url', 'display', 'name', 'slug',
-        'description', 'comments',
+        'description', 'comments', 'tenant', 'owner',
         'created', 'last_updated',
         'config_context', 'local_context_data',
     ];

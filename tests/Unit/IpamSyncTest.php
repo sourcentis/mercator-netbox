@@ -35,7 +35,7 @@ it('crée les préfixes parents avant les enfants et rattache VLAN et parent, en
     $stats = $service->sync($netbox, $mercator, app(PrefixSyncHandler::class), $dryRun);
 
     expect($stats)->toMatchArray(['created' => 5, 'errors' => 0])
-        ->and($logs->where('level', 'warning'))->toBeEmpty();
+        ->and($logs->where('level', 'warning')->reject(fn ($log) => str_contains($log->message, 'sans Entité Mercator')))->toBeEmpty();
 
     if ($dryRun) {
         expect($logs->pluck('message')->implode("\n"))->toContain('CREATE 10.112.129.0/24 — payload: {"name":"10.112.129.0\/24","address":"10.112.129.0\/24","type":"Access - Data","vlan_id":-1,"subnetwork_id":-60');
