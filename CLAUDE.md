@@ -28,8 +28,12 @@ php application netbox:sync --site=dm-akron --tenant=initech --perimeter=2
 
 ./vendor/bin/pest                                # tests
 ./vendor/bin/pest tests/Unit/PrefixTreeTest.php  # one file
-./vendor/bin/pint                                # code style (CI runs pint --test)
+./vendor/bin/pint                                # code style
 ```
+
+CI (`.github/workflows/tests.yml`) runs `pint --test` and `pest` on PHP 8.3 and 8.4, plus a production install (`--no-dev`) and smoke test on PHP 8.2, for every pull request and push to `main`.
+
+PHP versions: the connector runs on **PHP ≥ 8.2**; dev tools (Pest 4, Pint) need 8.3. `composer.json` pins `config.platform.php` to 8.3.0 so the lock never pulls a runtime dependency that drops 8.2 (Symfony 8 requires 8.4) — do not remove it, and keep the PHP 8.2 CI job green.
 
 Types (in `SyncPlan::ORDER`): `tenant_groups`, `tenants`, `owner_groups`, `owners`, `sites`, `locations`, `racks`, `networks` (opt-in), `vlans`, `subnetworks`, nine device types (`physical_switches` … `workstations`), `clusters`, `logical_servers`, `vm_links`, `cluster_links`, `physical_links`.
 

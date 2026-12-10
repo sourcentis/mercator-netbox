@@ -129,7 +129,7 @@ MercatorClient               — Client HTTP Mercator (API REST, Bearer token) �
 
 | Composant | Version minimale |
 |---|---|
-| PHP | 8.2 |
+| PHP | 8.2 (8.3 pour exécuter les tests et Pint) |
 | Composer | 2.x |
 | NetBox | 4.5 (testé sur 4.7.6) — `owner_id` / responsables : NetBox ≥ 4.5 |
 | Mercator | version de décembre 2026 (`owner_id` / `responsible_id`), voir [Compatibilité Mercator](#compatibilité-mercator) |
@@ -991,6 +991,8 @@ Implémentez au besoin les [contrats optionnels](#architecture) (homonymes, réf
 # Style de code
 ./vendor/bin/pint --test
 ```
+
+L'intégration continue (`.github/workflows/tests.yml`) exécute `pint --test` et `pest` sous PHP 8.3 et 8.4, et vérifie une installation de production (`composer install --no-dev`) sous PHP 8.2, à chaque pull request et à chaque push sur `main`.
 
 Les tests utilisent **Mockery**, `Http::fake()` et des doubles en mémoire de NetBox et de Mercator (`tests/Support/`, le second appliquant l'unicité des noms par périmètre de l'API) : aucun appel réseau réel. Les fixtures de `tests/Fixtures/` sont des réponses réelles de NetBox 4.7.6 (jeu `netbox-demo-data`), capturées sur la stack de développement.
 
