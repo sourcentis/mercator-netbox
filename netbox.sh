@@ -319,20 +319,43 @@ PYTHON
     echo -e "  ${YELLOW}Copiez cette ligne dans .env (conservée dans $(basename "$TOKEN_FILE")).${NC}"
 }
 
-# Ajoute au jeu de démo des owners NetBox (≥ 4.5), absents de netbox-demo-data, pour
-# tester owner_groups / owners / responsible_id. Idempotent : relancer ne crée rien de
-# plus et réapplique les affectations.
-cmd_seed_owners() {
+# Complète le jeu de démo avec ce que netbox-demo-data ne contient pas :
+#  - hyperviseurs (rôle « server ») membres de clusters, hôtes de VM : cluster_links et
+#    vm_links ;
+#  - owners NetBox (≥ 4.5) : owner_groups / owners / responsible_id.
+# Idempotent : relancer ne crée rien de plus et réapplique les affectations.
+cmd_seed_extras() {
     check_compose_file
     require_running
-    echo -e "${YELLOW}» Création des owners de test...${NC}"
-    netbox_python <<'PYTHON' | grep '^OWNERS'
+    echo -e "${YELLOW}» Création des hyperviseurs et owners de test...${NC}"
+    netbox_python <<'PYTHON' | grep -E '^(OWNERS|CLUSTERS)'
 from django.db.models import Q
-from dcim.models import Cable, Device, Rack, Site
+from dcim.models import Cable, Device, DeviceRole, DeviceType, Manufacturer, Rack, Site
 from ipam.models import VLAN, Prefix
 from tenancy.models import Tenant
 from users.models import Owner, OwnerGroup, User
 from virtualization.models import Cluster, VirtualMachine
+
+# Hyperviseurs : 2 par cluster, VM réparties sur les hôtes de leur cluster.
+dell, _ = Manufacturer.objects.get_or_create(name="Dell", defaults={"slug": "dell"})
+r650, _ = DeviceType.objects.get_or_create(manufacturer=dell, model="PowerEdge R650", defaults={"slug": "poweredge-r650", "u_height": 1})
+server_role, _ = DeviceRole.objects.get_or_create(name="Server", defaults={"slug": "server", "color": "2196f3"})
+site = Site.objects.get(slug="ncsu-128")
+hosts = 0
+for cluster_name, prefix in (("DO-AMS3", "hv-ams3"), ("DO-FRA1", "hv-fra1")):
+    cluster = Cluster.objects.get(name=cluster_name)
+    servers = []
+    for n in (1, 2):
+        device, _ = Device.objects.get_or_create(
+            name=f"{prefix}-0{n}", site=site,
+            defaults={"device_type": r650, "role": server_role, "status": "active"},
+        )
+        Device.objects.filter(pk=device.pk).update(cluster=cluster)
+        servers.append(device)
+    for i, vm in enumerate(VirtualMachine.objects.filter(cluster=cluster).order_by("pk")):
+        VirtualMachine.objects.filter(pk=vm.pk).update(device=servers[i % 2], site=site)
+        hosts += 1
+print(f"CLUSTERS hyperviseurs={Device.objects.filter(cluster__isnull=False).count()} vm_avec_hote={hosts}")
 
 exploitation, _ = OwnerGroup.objects.get_or_create(name="Exploitation", defaults={"description": "Équipes d'exploitation"})
 securite, _ = OwnerGroup.objects.get_or_create(name="Sécurité")
@@ -366,7 +389,7 @@ Tenant.objects.filter(slug="dunder-mifflin").update(owner=initech)
 print(f"OWNERS groupes={OwnerGroup.objects.count()} owners={Owner.objects.count()} "
       f"devices={Device.objects.filter(owner__isnull=False).count()} vms={VirtualMachine.objects.filter(owner__isnull=False).count()}")
 PYTHON
-    echo -e "  ${GREEN}✔${NC} Owners de test en place"
+    echo -e "  ${GREEN}✔${NC} Hyperviseurs et owners de test en place"
 }
 
 # Charge le jeu de démonstration officiel (netbox-community/netbox-demo-data)
@@ -441,7 +464,7 @@ cmd_help() {
     echo -e "  ${GREEN}update${NC}          Retirer l'image épinglée et recréer les conteneurs"
     echo -e "  ${GREEN}token${NC}           Créer (ou afficher) le jeton API lecture seule du connecteur"
     echo -e "  ${GREEN}seed${NC} [--yes]    Charger le jeu de démo netbox-demo-data (remplace la base)"
-    echo -e "  ${GREEN}seed-owners${NC}     Ajouter au jeu de démo des owners de test (NetBox ≥ 4.5)"
+    echo -e "  ${GREEN}seed-extras${NC}     Ajouter au jeu de démo hyperviseurs de clusters et owners de test"
     echo ""
     echo "Fichier compose : $COMPOSE_FILE"
 }
@@ -468,7 +491,7 @@ acquire_lock() {
 }
 
 case "$COMMAND" in
-    start|stop|restart|down|update|seed|seed-owners|token) acquire_lock ;;
+    start|stop|restart|down|update|seed|seed-extras|token) acquire_lock ;;
 esac
 
 case "$COMMAND" in
@@ -482,7 +505,7 @@ case "$COMMAND" in
     update)  cmd_update ;;
     token)   cmd_token ;;
     seed)    cmd_seed "$@" ;;
-    seed-owners) cmd_seed_owners ;;
+    seed-extras) cmd_seed_extras ;;
     help|--help|-h) cmd_help ;;
     *)
         echo -e "${RED}[ERROR]${NC} Commande inconnue : '$COMMAND'"

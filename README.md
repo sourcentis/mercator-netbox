@@ -904,20 +904,25 @@ Deux stacks indépendantes, pilotées chacune par un script (`start | stop | res
 ```bash
 ./netbox.sh start      # premier démarrage : migrations, plusieurs minutes
 ./netbox.sh seed       # charge le jeu de démo netbox-demo-data (remplace la base)
-./netbox.sh seed-owners  # ajoute des owners de test (absents du jeu de démo)
+./netbox.sh seed-extras  # ajoute hyperviseurs de clusters et owners de test (absents du jeu de démo)
 ./netbox.sh token      # crée l'utilisateur mercator-sync et son jeton lecture seule
 ./netbox.sh url        # UI, /api/, Swagger (/api/schema/swagger-ui/)
 ./mercator.sh start
 ```
 
-`./netbox.sh seed-owners` complète le jeu de démo, qui n'a aucun owner : groupes `Exploitation` et `Sécurité`, owners `Équipe réseau` (switches, routeurs, VLAN, préfixes, câbles), `Équipe systèmes` (serveurs, clusters, VM), `SOC` (site `dm-akron` et ses baies) et `Initech`, homonyme du tenant `Initech` et owner du tenant `Dunder-Mifflin, Inc.`. La commande est idempotente ; à relancer après un `seed`.
+`./netbox.sh seed-extras` complète le jeu de démo, qui n'a ni serveur physique membre d'un cluster ni hôte de VM, ni owner :
+
+- quatre hyperviseurs `Dell PowerEdge R650` de rôle `server` (site `ncsu-128`) : `hv-ams3-01` / `02` dans le cluster `DO-AMS3`, `hv-fra1-01` / `02` dans `DO-FRA1` ; les VM de ces deux clusters sont réparties sur leurs hôtes (`vm_links`, `cluster_links`) ;
+- groupes `Exploitation` et `Sécurité`, owners `Équipe réseau` (switches, routeurs, VLAN, préfixes, câbles), `Équipe systèmes` (serveurs, clusters, VM), `SOC` (site `dm-akron` et ses baies) et `Initech`, homonyme du tenant `Initech` et owner du tenant `Dunder-Mifflin, Inc.`.
+
+La commande est idempotente ; à relancer après un `seed`.
 
 `./netbox.sh token` crée un utilisateur `mercator-sync` avec une permission **View** et un jeton v2 **sans droit d'écriture**, puis affiche la ligne `NETBOX_TOKEN=…` à copier dans `.env`. NetBox ne conservant que l'empreinte d'un jeton v2, la valeur est gardée dans `.netbox-token` (ignoré par git) pour pouvoir être réaffichée. Le port NetBox se change par `NETBOX_PORT`, la version par `NETBOX_VERSION` (le dump de démo doit correspondre à la version mineure).
 
 **Test d'intégration manuel** :
 
 ```bash
-./netbox.sh start && ./netbox.sh seed && ./netbox.sh seed-owners && ./netbox.sh token   # copier NETBOX_TOKEN dans .env
+./netbox.sh start && ./netbox.sh seed && ./netbox.sh seed-extras && ./netbox.sh token   # copier NETBOX_TOKEN dans .env
 ./mercator.sh start
 php application netbox:sync --dry-run      # simulation
 php application netbox:sync                # premier run réel
