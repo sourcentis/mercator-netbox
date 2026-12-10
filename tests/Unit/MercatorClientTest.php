@@ -58,3 +58,17 @@ it('échoue si une page suivante est en erreur', function () {
 
     $client->getAll('sites');
 })->throws(RuntimeException::class, 'Erreur lors de la récupération de sites (page 2) : 500');
+
+it('lit la fiche d\'un objet avec ses relations (format réel : JsonResource « data »)', function () {
+    $client = mercatorClient();
+    Http::fake(['mercator.test/api/logical-servers/30' => Http::response(['data' => ['id' => 30, 'name' => 'vm1', 'physical_servers' => [10], 'clusters' => [20, 22]]])]);
+
+    expect($client->get('logical-servers', 30))->toMatchArray(['id' => 30, 'physical_servers' => [10], 'clusters' => [20, 22]]);
+});
+
+it('signale une fiche illisible', function () {
+    $client = mercatorClient();
+    Http::fake(['mercator.test/api/logical-servers/99' => Http::response(['message' => 'Not found'], 404)]);
+
+    $client->get('logical-servers', 99);
+})->throws(RuntimeException::class, 'Erreur lors de la lecture de logical-servers/99 : 404');

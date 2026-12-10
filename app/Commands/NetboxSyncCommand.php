@@ -6,6 +6,7 @@ use App\Services\Mercator\Contracts\MercatorClientInterface;
 use App\Services\Netbox\Contracts\NetboxClientInterface;
 use App\Services\Netbox\Contracts\SyncHandler;
 use App\Services\Netbox\DeviceRoleRouter;
+use App\Services\Netbox\Handlers\ClusterSyncHandler;
 use App\Services\Netbox\Handlers\Devices\PeripheralSyncHandler;
 use App\Services\Netbox\Handlers\Devices\PhoneSyncHandler;
 use App\Services\Netbox\Handlers\Devices\PhysicalRouterSyncHandler;
@@ -18,6 +19,9 @@ use App\Services\Netbox\Handlers\Devices\WorkstationSyncHandler;
 use App\Services\Netbox\Handlers\LocationSyncHandler;
 use App\Services\Netbox\Handlers\RackSyncHandler;
 use App\Services\Netbox\Handlers\SiteSyncHandler;
+use App\Services\Netbox\Handlers\VirtualMachineSyncHandler;
+use App\Services\Netbox\Links\ClusterLinkSyncService;
+use App\Services\Netbox\Links\VmLinkSyncService;
 use App\Services\Netbox\NetboxSyncService;
 use App\Services\Netbox\SyncFilters;
 use App\Services\Netbox\SyncPlan;
@@ -57,6 +61,19 @@ class NetboxSyncCommand extends Command
         'peripherals' => PeripheralSyncHandler::class,
         'phones' => PhoneSyncHandler::class,
         'workstations' => WorkstationSyncHandler::class,
+        'clusters' => ClusterSyncHandler::class,
+        'logical_servers' => VirtualMachineSyncHandler::class,
+    ];
+
+    /**
+     * Type de lien → service : relations entre objets déjà synchronisés, mises à jour
+     * sans écraser les liens des autres sources (cf. MergesNetboxRelations).
+     *
+     * @var array<string, class-string>
+     */
+    private array $links = [
+        'vm_links' => VmLinkSyncService::class,
+        'cluster_links' => ClusterLinkSyncService::class,
     ];
 
     public function handle(
@@ -191,6 +208,26 @@ class NetboxSyncCommand extends Command
 
         foreach ($types as $type) {
             $this->line("  <fg=cyan>─── {$type} ───</>");
+
+            if (isset($this->links[$type])) {
+                try {
+                    $stats = app($this->links[$type])->sync($netbox, $mercator, $dryRun, $perimeterId, $filters);
+                    $this->line(sprintf(
+                        '  <fg=yellow>~%d mis à jour</>  <fg=gray>=%d inchangés</>  <fg=gray>%d ignorés</>  <fg=red>%d erreurs</>',
+                        $stats['updated'], $stats['unchanged'], $stats['skipped'], $stats['errors'],
+                    ));
+                    $globalStats['updated'] += $stats['updated'];
+                    $globalStats['unchanged'] += $stats['unchanged'];
+                    $globalStats['errors'] += $stats['errors'];
+                } catch (Throwable $e) {
+                    $this->error("  Erreur lors de la sync {$type} : ".$e->getMessage());
+                    Log::error("[{$type}] Synchronisation interrompue : ".$e->getMessage());
+                    $globalStats['errors']++;
+                }
+                $this->line('');
+
+                continue;
+            }
 
             if (! isset($this->handlers[$type])) {
                 $this->warn('  Type non encore disponible dans cette version du connecteur — ignoré');

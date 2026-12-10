@@ -4,6 +4,7 @@ namespace App\Services\Netbox;
 
 use App\Services\Mercator\Contracts\MercatorClientInterface;
 use App\Services\Netbox\Concerns\FiltersMercatorPerimeter;
+use App\Services\Netbox\Concerns\ReadsNetboxExtRefs;
 use App\Services\Netbox\Contracts\DisambiguatesHomonymNames;
 use App\Services\Netbox\Contracts\NetboxClientInterface;
 use App\Services\Netbox\Contracts\RestrictsNameFallback;
@@ -23,6 +24,7 @@ use Throwable;
 class NetboxSyncService
 {
     use FiltersMercatorPerimeter;
+    use ReadsNetboxExtRefs;
 
     /** Longueur maximale d'un nom d'objet Mercator. */
     public const NAME_MAX_LENGTH = 64;
@@ -37,7 +39,7 @@ class NetboxSyncService
      * filterItem() (rôle d'un device…) et calculer les libellés d'homonymes. NetBox
      * ignore les champs inexistants pour un modèle donné.
      */
-    private const PROBE_FIELDS = 'id,name,display,status,role,site,location,parent,group,tenant,tags,_depth';
+    private const PROBE_FIELDS = 'id,name,display,status,role,site,location,parent,group,tenant,cluster,scope,tags,_depth';
 
     /**
      * Références créées ou mises à jour pendant ce run, tous types confondus (même
@@ -661,24 +663,6 @@ class NetboxSyncService
     // -------------------------------------------------------------------------
     // ext_refs
     // -------------------------------------------------------------------------
-
-    /**
-     * Identifiant NetBox porté par ext_refs pour un tag donné ("{NETBOX}17" → "17"), ou
-     * null. Les références sont comparées en entier : "{NETBOX-TENANT}17" ne correspond
-     * pas au tag "{NETBOX}".
-     */
-    public function extractNetboxId(?string $extRefs, string $tag = self::DEFAULT_TAG): ?string
-    {
-        foreach (explode('|', (string) $extRefs) as $ref) {
-            $ref = trim($ref);
-
-            if (str_starts_with($ref, $tag) && ctype_digit($id = substr($ref, strlen($tag)))) {
-                return (string) (int) $id;
-            }
-        }
-
-        return null;
-    }
 
     /**
      * ext_refs à envoyer : références des autres sources préservées (dans leur ordre),

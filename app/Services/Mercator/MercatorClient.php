@@ -104,6 +104,26 @@ class MercatorClient implements MercatorClientInterface
         return $items;
     }
 
+    /**
+     * Fiche d'un objet (GET {endpoint}/{id}) : contrairement à la collection, elle
+     * expose les relations sous forme de listes d'identifiants (ex. physical_servers et
+     * clusters d'un serveur logique).
+     */
+    public function get(string $endpoint, int $id): array
+    {
+        $response = $this->request()->get($this->url("{$endpoint}/{$id}"));
+
+        Log::debug("[Mercator] GET {$endpoint}/{$id} → HTTP {$response->status()}");
+
+        if ($response->failed()) {
+            throw new RuntimeException("Erreur lors de la lecture de {$endpoint}/{$id} : ".$response->status());
+        }
+
+        $json = $response->json();
+
+        return is_array($json) ? ($json['data'] ?? $json) : [];
+    }
+
     public function create(string $endpoint, array $payload): array
     {
         Log::debug("[Mercator] POST {$endpoint}", ['payload' => $this->truncatePayload($payload)]);

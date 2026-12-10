@@ -71,7 +71,7 @@ Le connecteur est développé par incréments, chacun livré avec ses tests :
 | a | Squelette, stacks Docker NetBox / Mercator, clients NetBox et Mercator, commande `netbox:sync` (options, ordre, connexions) | ✅ disponible |
 | b | `sites`, `locations`, `racks` (service de synchronisation, homonymes, orphelins) | ✅ disponible |
 | c | Devices : neuf types d'équipements, routage par rôle | ✅ disponible |
-| d | `clusters`, `logical_servers`, `vm_links`, `cluster_links` | à venir |
+| d | `clusters`, `logical_servers`, `vm_links`, `cluster_links` (liens fusionnés avec ceux des autres sources) | ✅ disponible |
 | e | `vlans`, `subnetworks` | à venir |
 | f | `physical_links` (câbles) | à venir |
 | g | `tenant_groups`, `tenants`, `owner_groups`, `owners`, `owner_id` / `responsible_id` | à venir |
@@ -614,22 +614,28 @@ Les noms de devices ne sont uniques que par site et tenant : les homonymes d'un 
 | NetBox | Mercator |
 |---|---|
 | `name` | `name` |
-| `type.name` | `type` |
-| `group`, `scope`, `status` | `description` |
+| `type.name` (ex. `VMware vSphere`, `Google Cloud`) | `type` |
+| `group`, `scope` (site, région…), `status`, `tenant`, ressources allouées, tags, custom fields | `description` |
+| devices membres, VM | liens, voir [Liens](#liens) |
+
+Les noms de clusters ne sont uniques que par groupe et portée : homonymes suffixés par le groupe, puis par la portée.
 
 #### Machines virtuelles (`virtualization/virtual-machines` → `logical-servers`)
 
 | NetBox | Mercator |
 |---|---|
 | `name` | `name` |
+| `role.name` | `type` |
 | `platform.name` | `operating_system` |
-| `vcpus` | `cpu` |
-| `memory` (Mo) | `memory` |
-| `disk` (Go) | `disk` |
-| `primary_ip4`, à défaut `primary_ip6` (sans masque) | `address_ip` |
+| `vcpus` (ex. `4`, `0.5`) | `cpu` |
+| `memory` (Mo) | `memory` (Go, 1 Go = 1024 Mo, ex. `8`, `1.5`) |
+| `disk` (Mo) | `disk` (Go entiers, 1 Go = 1000 Mo comme l'affichage NetBox) |
+| `primary_ip4`, `primary_ip6` (sans longueur de préfixe) | `address_ip` |
 | `status == active` | `active` |
-| `role`, `serial`, `site` | `description` |
-| `cluster`, `device` | liens, voir [`vm_links`](#liens) |
+| `status`, `site`, `cluster`, `device`, `tenant`, `serial`, `start_on_boot`, tags, custom fields… | `description` |
+| `cluster`, `device` | liens, voir [Liens](#liens) |
+
+Les noms de VM ne sont uniques que par cluster et tenant : homonymes suffixés par le cluster (à défaut le site), puis « cluster / tenant ».
 
 #### VLAN (`ipam/vlans` → `vlans`)
 
@@ -676,13 +682,20 @@ Les noms de VLAN NetBox n'étant pas uniques, la réconciliation se fait **par t
 
 ### Liens
 
-| Étape | Effet |
+| Étape | Relation Mercator mise à jour |
 |---|---|
 | `vm_links` | pour chaque serveur logique tagué `{NETBOX}` : `physical_servers` ← device hôte de la VM (s'il est routé vers `physical-servers`), `clusters` ← cluster de la VM |
-| `cluster_links` | pour chaque cluster tagué : `physical_servers` ← devices dont le champ `cluster` pointe sur ce cluster |
+| `cluster_links` | pour chaque serveur physique tagué `{NETBOX}` : `clusters` ← cluster NetBox du device (hôte de virtualisation). La relation est écrite côté serveur : la fiche d'un cluster Mercator n'expose pas ses serveurs |
 | `physical_links` | câbles, voir ci-dessus |
 
-Les listes sont envoyées **complètes** (Mercator remplace la relation) : un lien retiré dans NetBox disparaît de Mercator. Les objets Mercator non tagués ne sont jamais modifiés, et une cible absente de Mercator est ignorée avec un warning, jamais une erreur fatale.
+L'API Mercator remplace une relation en bloc dès qu'elle est envoyée. Pour ne pas écraser les liens des autres sources, le connecteur lit d'abord la fiche de l'objet (`GET <endpoint>/<id>`, qui expose ses relations) et **ne possède que les liens vers des objets tagués `{NETBOX}`** :
+
+- les liens vers des objets `{NETBOX}` sont remplacés par l'état NetBox : une VM migrée d'hôte ou retirée de son cluster dans NetBox l'est aussi dans Mercator ;
+- les liens vers des objets créés à la main ou par une autre source (`{GLPI}…`) sont **conservés** ;
+- l'objet n'est réécrit que si une relation change (compteur « inchangés ») ;
+- les objets Mercator non tagués, et ceux dont la source est hors des filtres de périmètre, ne sont jamais modifiés ; une cible absente de Mercator (hôte non routé vers `physical_servers`, cluster non synchronisé) est ignorée, avec un log debug.
+
+La lecture des fiches coûte une requête par objet (180 serveurs logiques ≈ 18 s sur la stack de développement) ; elle ne concerne que les objets tagués `{NETBOX}`.
 
 ---
 
@@ -934,9 +947,11 @@ Les tests utilisent **Mockery**, `Http::fake()` et des doubles en mémoire de Ne
 | Suite | Ce qui est testé |
 |---|---|
 | `NetboxClientTest` | Authentification Bearer / Token (détection, surcharge), `/api/status/`, pagination `next` (réponses réelles, au-delà de 1000 objets, hôte annoncé ignoré), filtres en paramètres répétés, `omit=config_context`, cache par run, lecture seule (GET uniquement), jeton jamais journalisé, erreurs 400 (détail de validation) / 401 / 403 / 404, retry 429 (`Retry-After`) / 5xx / réseau |
-| `MercatorClientTest` | Lecture des collections Mercator (tableau JSON, pagination `links.next`) |
+| `MercatorClientTest` | Lecture des collections Mercator (tableau JSON, pagination `links.next`), fiche d'un objet avec ses relations |
 | `SyncPlanTest` | Ordre imposé, types opt-in, `--type` multiples, types inconnus, liens d'un run partiel |
 | `NetboxSyncServiceTest` | Création avec `ext_refs` et périmètre, idempotence (objets inchangés non réécrits), réconciliation par tag puis par nom (objets non tagués seulement, références `{GLPI}` préservées), nom déjà pris (`(#id)` sans 422), noms tronqués à 64 caractères, homonymes (slug du site, « site / location », `#id`, indépendants de l'ordre et des filtres), hiérarchie des locations (écriture et dry-run, références partagées entre types), orphelins (`delete` / `old` / `keep`, exclusion par statut, filtres de périmètre), filtres envoyés à NetBox, statut filtré côté connecteur, périmètre Mercator, erreur sur un objet, endpoint absent |
+| `LinkSyncTest` | `vm_links` (hôte et cluster, liens à jour non réécrits, liens NetBox obsolètes remplacés, liens des autres sources conservés, cibles absentes, filtres, dry-run, erreur), `cluster_links` (côté serveur physique) |
+| `Mappers/VirtualizationMappersTest` | Clusters (type, groupe, portée) et VM (rôle, plateforme, conversions vCPU / mémoire / disque, IP, statut actif) |
 | `DeviceSyncTest` | Devices réels répartis par rôle, changement de rôle (retrait de l'ancien endpoint), devices non routés sans effet, reprise d'un device GLPI de même nom, homonymes par tenant et par endpoint, sites / bâtiments / baies Mercator lus une seule fois |
 | `DeviceRoleRouterTest` | Routage par slug ou nom de rôle, configuration, rôle routé vers plusieurs types, devices sans routage comptés une fois |
 | `Mappers/DeviceMapperTest` | Champs par endpoint (manufacturer / model ou vendor / product, `bay_id`, `address_ip`, `operating_system`), devices sans nom (`display`), IP sans préfixe, description |

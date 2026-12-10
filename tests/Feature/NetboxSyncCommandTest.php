@@ -210,3 +210,13 @@ it('signale en fin de run les devices sans routage', function () {
     expect($logs->pluck('message')->filter(fn ($m) => str_contains($m, 'sans routage'))->values()->all())
         ->toBe(['[devices] 1 device(s) sans routage, ignoré(s) — rôles : tor-switch (1). Routez-les avec NETBOX_DEVICE_ROLES_<TYPE>.']);
 });
+
+it('exécute les liens VM et cluster après les objets et affiche leurs compteurs', function () {
+    mockClients();
+
+    $this->artisan('netbox:sync', ['--type' => ['logical_servers', 'clusters']])
+        ->expectsOutputToContain('─── clusters ───')
+        ->expectsOutputToContain('─── vm_links ───')
+        ->expectsOutputToContain('~0 mis à jour  =0 inchangés  0 ignorés  0 erreurs')
+        ->assertExitCode(0);
+});

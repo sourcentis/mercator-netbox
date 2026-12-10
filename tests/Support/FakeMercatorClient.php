@@ -58,6 +58,18 @@ class FakeMercatorClient implements MercatorClientInterface
         return array_values($this->data[$endpoint] ?? []);
     }
 
+    /** @var array<string, array<int, array<string, array<int, int>>>> endpoint → id → relation → ids */
+    public array $relations = [];
+
+    public function get(string $endpoint, int $id): array
+    {
+        if (! isset($this->data[$endpoint][$id])) {
+            throw new RuntimeException("Erreur lors de la lecture de {$endpoint}/{$id} : 404");
+        }
+
+        return $this->data[$endpoint][$id] + ($this->relations[$endpoint][$id] ?? []);
+    }
+
     public function create(string $endpoint, array $payload): array
     {
         $this->assertNameAvailable($endpoint, $payload, null);
@@ -71,6 +83,12 @@ class FakeMercatorClient implements MercatorClientInterface
     public function update(string $endpoint, int $id, array $payload): array
     {
         $this->assertNameAvailable($endpoint, $payload + $this->data[$endpoint][$id], $id);
+        foreach ($payload as $key => $value) {
+            if (is_array($value)) {
+                $this->relations[$endpoint][$id][$key] = array_values($value);
+                unset($payload[$key]);
+            }
+        }
         $this->data[$endpoint][$id] = $payload + $this->data[$endpoint][$id];
         $this->writes[] = ['update', $endpoint, $id, $payload];
 

@@ -306,7 +306,7 @@ it('conserve un objet hors des filtres de périmètre et ne marque pas les objet
         ->and($mercator->byName('sites'))->toHaveKeys(['Disparu', 'Manuel'])
         ->and($netbox->calls)->toBe([
             ['dcim/sites', ['slug' => ['gardé']]],
-            ['dcim/sites', ['fields' => 'id,name,display,status,role,site,location,parent,group,tenant,tags,_depth']],
+            ['dcim/sites', ['fields' => 'id,name,display,status,role,site,location,parent,group,tenant,cluster,scope,tags,_depth']],
         ]);
 });
 
