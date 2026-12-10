@@ -173,3 +173,40 @@ it('poursuit si l\'existence du périmètre n\'est pas vérifiable (permission m
 
     expect($logs->pluck('message')->implode("\n"))->toContain('Existence du périmètre Mercator 9 non vérifiable');
 });
+
+it('refuse un rôle de device routé vers plusieurs types', function () {
+    config(['netbox.device_roles.physical_servers' => ['server', 'pdu']]);
+    mockClients();
+
+    $this->artisan('netbox:sync', ['--type' => ['physical_servers']])
+        ->expectsOutputToContain('Rôle de device « pdu » routé vers plusieurs types (physical_servers, peripherals)')
+        ->assertExitCode(1);
+});
+
+it('ignore un type de device sans rôle routé', function () {
+    config(['netbox.device_roles.workstations' => []]);
+    mockClients();
+
+    $this->artisan('netbox:sync', ['--type' => ['workstations']])
+        ->expectsOutputToContain('Aucun rôle de device routé vers ce type')
+        ->assertExitCode(0);
+});
+
+it('signale en fin de run les devices sans routage', function () {
+    $logs = captureLogs();
+    test()->mock(NetboxClientInterface::class, function ($mock) {
+        $mock->shouldReceive('status')->andReturn(netboxFixture('netbox_status'));
+        $mock->shouldReceive('getAll')->andReturn([
+            ['id' => 1, 'name' => 'tor1', 'status' => ['value' => 'active'], 'role' => ['slug' => 'tor-switch', 'name' => 'ToR Switch']],
+        ]);
+    });
+    test()->mock(MercatorClientInterface::class, function ($mock) {
+        $mock->shouldReceive('authenticate', 'perimeterExists');
+        $mock->shouldReceive('getAll')->andReturn([]);
+    });
+
+    $this->artisan('netbox:sync', ['--type' => ['physical_switches', 'physical_routers']])->assertExitCode(0);
+
+    expect($logs->pluck('message')->filter(fn ($m) => str_contains($m, 'sans routage'))->values()->all())
+        ->toBe(['[devices] 1 device(s) sans routage, ignoré(s) — rôles : tor-switch (1). Routez-les avec NETBOX_DEVICE_ROLES_<TYPE>.']);
+});

@@ -5,6 +5,16 @@ namespace App\Commands;
 use App\Services\Mercator\Contracts\MercatorClientInterface;
 use App\Services\Netbox\Contracts\NetboxClientInterface;
 use App\Services\Netbox\Contracts\SyncHandler;
+use App\Services\Netbox\DeviceRoleRouter;
+use App\Services\Netbox\Handlers\Devices\PeripheralSyncHandler;
+use App\Services\Netbox\Handlers\Devices\PhoneSyncHandler;
+use App\Services\Netbox\Handlers\Devices\PhysicalRouterSyncHandler;
+use App\Services\Netbox\Handlers\Devices\PhysicalSecurityDeviceSyncHandler;
+use App\Services\Netbox\Handlers\Devices\PhysicalServerSyncHandler;
+use App\Services\Netbox\Handlers\Devices\PhysicalSwitchSyncHandler;
+use App\Services\Netbox\Handlers\Devices\StorageDeviceSyncHandler;
+use App\Services\Netbox\Handlers\Devices\WifiTerminalSyncHandler;
+use App\Services\Netbox\Handlers\Devices\WorkstationSyncHandler;
 use App\Services\Netbox\Handlers\LocationSyncHandler;
 use App\Services\Netbox\Handlers\RackSyncHandler;
 use App\Services\Netbox\Handlers\SiteSyncHandler;
@@ -38,6 +48,15 @@ class NetboxSyncCommand extends Command
         'sites' => SiteSyncHandler::class,
         'locations' => LocationSyncHandler::class,
         'racks' => RackSyncHandler::class,
+        'physical_switches' => PhysicalSwitchSyncHandler::class,
+        'physical_routers' => PhysicalRouterSyncHandler::class,
+        'physical_security_devices' => PhysicalSecurityDeviceSyncHandler::class,
+        'physical_servers' => PhysicalServerSyncHandler::class,
+        'storage_devices' => StorageDeviceSyncHandler::class,
+        'wifi_terminals' => WifiTerminalSyncHandler::class,
+        'peripherals' => PeripheralSyncHandler::class,
+        'phones' => PhoneSyncHandler::class,
+        'workstations' => WorkstationSyncHandler::class,
     ];
 
     public function handle(
@@ -45,6 +64,7 @@ class NetboxSyncCommand extends Command
         MercatorClientInterface $mercator,
         SyncPlan $plan,
         NetboxSyncService $syncService,
+        DeviceRoleRouter $router,
     ): int {
         $dryRun = $this->option('dry-run') || config('netbox.sync.dry_run');
         $start = microtime(true);
@@ -70,6 +90,16 @@ class NetboxSyncCommand extends Command
 
         if ($orphans !== 'delete') {
             $this->line("  <fg=yellow>» Nettoyage des orphelins : {$orphans}</>");
+        }
+
+        // ── Routage des devices par rôle ─────────────────────────────────────
+
+        foreach ($router->conflicts() as $role => $deviceTypes) {
+            $this->error("Rôle de device « {$role} » routé vers plusieurs types (".implode(', ', $deviceTypes).') : corrigez NETBOX_DEVICE_ROLES_*');
+        }
+
+        if ($router->conflicts() !== []) {
+            return self::FAILURE;
         }
 
         // ── Filtres NetBox ───────────────────────────────────────────────────
@@ -169,6 +199,15 @@ class NetboxSyncCommand extends Command
                 continue;
             }
 
+            // Type d'équipement sans rôle routé : ignoré, sans quoi ses objets Mercator non
+            // tagués (gérés à la main ou par une autre source) seraient marqués [OLD].
+            if (in_array($type, SyncPlan::DEVICE_TYPES, true) && $router->rolesFor($type) === []) {
+                $this->line('  <fg=gray>Aucun rôle de device routé vers ce type (NETBOX_DEVICE_ROLES_*) — ignoré</>');
+                $this->line('');
+
+                continue;
+            }
+
             try {
                 $stats = $syncService->sync($netbox, $mercator, app($this->handlers[$type]), $dryRun, $perimeterId, $filters);
 
@@ -186,6 +225,8 @@ class NetboxSyncCommand extends Command
 
             $this->line('');
         }
+
+        $router->reportUnrouted();
 
         // ── Résumé final ─────────────────────────────────────────────────────
 

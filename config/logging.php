@@ -123,6 +123,14 @@ return [
             'handler' => NullHandler::class,
         ],
 
+        // Canal des tests (phpunit.xml) : LOG_CHANNEL=null ne fonctionne pas, env()
+        // convertissant la chaîne « null » en valeur null (aucun canal par défaut →
+        // emergency logger, qui écrit dans storage/logs/laravel.log).
+        'discard' => [
+            'driver' => 'monolog',
+            'handler' => NullHandler::class,
+        ],
+
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],

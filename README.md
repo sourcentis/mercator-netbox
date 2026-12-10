@@ -70,7 +70,7 @@ Le connecteur est développé par incréments, chacun livré avec ses tests :
 |---|---|---|
 | a | Squelette, stacks Docker NetBox / Mercator, clients NetBox et Mercator, commande `netbox:sync` (options, ordre, connexions) | ✅ disponible |
 | b | `sites`, `locations`, `racks` (service de synchronisation, homonymes, orphelins) | ✅ disponible |
-| c | Devices (routage par rôle) | à venir |
+| c | Devices : neuf types d'équipements, routage par rôle | ✅ disponible |
 | d | `clusters`, `logical_servers`, `vm_links`, `cluster_links` | à venir |
 | e | `vlans`, `subnetworks` | à venir |
 | f | `physical_links` (câbles) | à venir |
@@ -88,6 +88,7 @@ Le connecteur repose sur le patron **Strategy** : chaque type d'objet est géré
 ```
 NetboxSyncCommand            — Commande CLI (netbox:sync), options, ordre d'exécution, affichage
 SyncPlan                     — Ordre imposé des types, types opt-in, liens d'un run partiel
+DeviceRoleRouter             — Routage des devices vers les neuf types selon leur rôle
 NetboxSyncService            — Orchestration : récupération, filtres, réconciliation, création /
                                mise à jour, ext_refs, perimeter_id, dry-run, orphelins, statistiques
   ├── SyncHandler             — Interface de chaque type : source NetBox, endpoint Mercator,
@@ -511,7 +512,7 @@ Mercator limite le nom d'un objet à **64 caractères** et l'exige **unique par 
 
 - **Homonymes** : deux objets NetBox distincts de même nom gardent chacun leur enregistrement Mercator. **Tous** les homonymes d'un groupe sont suffixés par le slug de leur site — `Comms closet (dm-akron)`, `Comms closet (dm-albany)` —, à défaut par « site / location parente » — `Baie A (paris / Salle 1)` —, et en dernier recours par l'identifiant NetBox (`Baie A (#12)`). Le suffixe ne dépend pas de l'ordre de traitement ni des filtres de périmètre (les homonymes sont recherchés dans tout NetBox), et disparaît dès que le nom redevient unique dans NetBox.
 - **Longueur** : un nom (suffixe compris) trop long est tronqué à 64 caractères, avec un warning.
-- **Device sans nom** : NetBox autorise un device sans nom ; il prend son `display`, à défaut `<type de device> #<id>` (warning).
+- **Device sans nom** : NetBox autorise un device sans nom ; il prend son `display` NetBox — `Panduit 48-Port Patch Panel (74)`, `r105-torsw:1` pour un membre de virtual chassis —, à défaut `<modèle> #<id>`.
 - **VLAN au nom trop court** : un nom de moins de 3 caractères (ex. `10`) est complété par son numéro : `10 (vid 10)`.
 - **Réconciliation** : un objet NetBox est retrouvé dans Mercator par son tag `{NETBOX}<id>`, puis, à défaut, par son nom (insensible à la casse) parmi les seuls objets Mercator **sans tag NetBox** de ce type (créés à la main ou par une autre source, dont les références sont conservées : `{GLPI}12|{NETBOX}24`). Un objet tagué d'un autre identifiant NetBox n'est jamais repris par son nom.
 - **Nom déjà pris** : si le nom voulu est porté par un autre objet Mercator du périmètre (cas transitoire : deux objets NetBox qui échangent leurs noms, objet manuel d'un autre site…), l'objet est suffixé par son identifiant NetBox (`Paris (#7)`) au lieu de provoquer une erreur HTTP 422 `name has already been taken`, avec un warning ; le suffixe disparaît au run suivant si le nom s'est libéré.
@@ -590,22 +591,23 @@ Les noms de racks ne sont uniques que par location : le jeu de démonstration Ne
 
 | NetBox | Mercator | Endpoints |
 |---|---|---|
-| `name` | `name` | tous |
-| `device_type.model` | `type` | tous |
+| `name`, à défaut `display` | `name` | tous |
+| `role.name` (ex. `Access Switch`) | `type` | tous |
 | `device_type.manufacturer.name` | `manufacturer` | switches, routeurs, sécurité, serveurs, stockage, téléphones, postes de travail |
 | `device_type.model` | `model` | switches, routeurs, sécurité, serveurs, stockage, téléphones, postes de travail |
 | `device_type.manufacturer.name` | `vendor` | wifi-terminals, peripherals |
 | `device_type.model` | `product` | wifi-terminals, peripherals |
 | `serial` | `serial_number` | tous |
 | `site` | `site_id` | tous |
-| `location` | `building_id` | tous |
+| `location` | `building_id` (même site) | tous |
 | `rack` | `bay_id` (tag `{NETBOX}<rack.id>`) | switches, routeurs, sécurité, serveurs, stockage, peripherals |
-| `primary_ip4`, à défaut `primary_ip6` (sans masque) | `address_ip` | sécurité, serveurs, stockage, wifi, peripherals, téléphones, postes de travail |
+| `primary_ip4`, `primary_ip6` (sans longueur de préfixe, ex. `10.1.2.3, 2001:db8::1`) | `address_ip` | sécurité, serveurs, stockage, wifi, peripherals, téléphones, postes de travail |
 | `platform.name` | `operating_system` | physical-servers, workstations |
-| `status == active` | `status` | workstations |
-| `position`, `face`, `asset_tag`, `status`, `airflow`, `cluster`, `virtual_chassis`, `oob_ip` | `description` | tous |
+| `status`, `position`, `face`, `asset_tag`, `airflow`, `tenant`, `cluster`, `virtual_chassis`, `oob_ip`, tags, custom fields… et les champs ci-dessus sans équivalent sur l'endpoint (`rack`, `platform`, IP primaires) | `description` | tous |
 
-Seuls les champs acceptés par l'endpoint cible sont envoyés.
+Seuls les champs acceptés par l'endpoint cible sont envoyés. La collection `dcim/devices` est lue **une seule fois** pour les neuf types (de même que les sites, bâtiments et baies Mercator servant à résoudre les références).
+
+Les noms de devices ne sont uniques que par site et tenant : les homonymes d'un même endpoint sont suffixés par le slug du site (`PP:MDF (ncsu-128)`), puis par « site / tenant » (`sw1 (paris / acme)`). Un device déjà présent dans Mercator sous le même nom (créé à la main ou inventorié par mercator-glpi) est repris et cumule les références : `{GLPI}42|{NETBOX}7`.
 
 #### Clusters (`virtualization/clusters` → `clusters`)
 
@@ -711,7 +713,8 @@ NETBOX_DEVICE_ROLES_PERIPHERALS=pdu,console-server,patch-panel
 ```
 
 - Un rôle ne peut être routé que vers **un seul** type : sinon le connecteur s'arrête avec une erreur de configuration explicite.
-- Les devices dont le rôle n'est routé nulle part sont **ignorés** et comptés dans les logs (`N device(s) sans routage`).
+- Les devices dont le rôle n'est routé nulle part sont **ignorés** et comptés une fois par run dans les logs (`[devices] 9 device(s) sans routage, ignoré(s) — rôles : application-server (1), tor-switch (8)`).
+- Un type sans aucun rôle routé (`NETBOX_DEVICE_ROLES_WORKSTATIONS` vide par défaut) n'est **pas synchronisé** : ses objets Mercator (postes de travail gérés à la main ou par GLPI) ne sont ni modifiés ni marqués `[OLD]`.
 - Un device dont le rôle change de type (ex. `server` → `switch`) est créé sur le nouvel endpoint et retiré de l'ancien.
 - Les patch-panels doivent être routés pour que les câbles qui y passent soient synchronisés.
 
@@ -934,8 +937,11 @@ Les tests utilisent **Mockery**, `Http::fake()` et des doubles en mémoire de Ne
 | `MercatorClientTest` | Lecture des collections Mercator (tableau JSON, pagination `links.next`) |
 | `SyncPlanTest` | Ordre imposé, types opt-in, `--type` multiples, types inconnus, liens d'un run partiel |
 | `NetboxSyncServiceTest` | Création avec `ext_refs` et périmètre, idempotence (objets inchangés non réécrits), réconciliation par tag puis par nom (objets non tagués seulement, références `{GLPI}` préservées), nom déjà pris (`(#id)` sans 422), noms tronqués à 64 caractères, homonymes (slug du site, « site / location », `#id`, indépendants de l'ordre et des filtres), hiérarchie des locations (écriture et dry-run, références partagées entre types), orphelins (`delete` / `old` / `keep`, exclusion par statut, filtres de périmètre), filtres envoyés à NetBox, statut filtré côté connecteur, périmètre Mercator, erreur sur un objet, endpoint absent |
+| `DeviceSyncTest` | Devices réels répartis par rôle, changement de rôle (retrait de l'ancien endpoint), devices non routés sans effet, reprise d'un device GLPI de même nom, homonymes par tenant et par endpoint, sites / bâtiments / baies Mercator lus une seule fois |
+| `DeviceRoleRouterTest` | Routage par slug ou nom de rôle, configuration, rôle routé vers plusieurs types, devices sans routage comptés une fois |
+| `Mappers/DeviceMapperTest` | Champs par endpoint (manufacturer / model ou vendor / product, `bay_id`, `address_ip`, `operating_system`), devices sans nom (`display`), IP sans préfixe, description |
 | `Mappers/LocationMappersTest` | Sites, locations, racks : description (champs non mappés, custom fields, échappement HTML), résolution du site (tag, nom), du bâtiment parent (même site uniquement), type de baie (rôle, modèle, format), référence introuvable (un warning) |
-| `NetboxSyncCommandTest` (`tests/Feature/`) | Options, connexions, ordre d'exécution, opt-in, dry-run, filtres, `NETBOX_ORPHANS`, périmètre (priorité, validation, inexistant, non vérifiable) |
+| `NetboxSyncCommandTest` (`tests/Feature/`) | Options, connexions, ordre d'exécution, opt-in, dry-run, filtres, `NETBOX_ORPHANS`, périmètre (priorité, validation, inexistant, non vérifiable), rôle routé vers plusieurs types, type sans rôle, devices sans routage |
 
 ---
 

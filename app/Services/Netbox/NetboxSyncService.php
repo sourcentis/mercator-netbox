@@ -50,6 +50,15 @@ class NetboxSyncService
     private array $runRefs = ['sites' => [], 'buildings' => [], 'bays' => []];
 
     /**
+     * Collections Mercator de référence (sites, bâtiments, baies) déjà lues pendant ce
+     * run, par périmètre : les neuf types de devices ne les relisent pas. Une collection
+     * est oubliée dès que son propre type est synchronisé (elle change alors).
+     *
+     * @var array<string, array<int, array>>
+     */
+    private array $referenceCache = [];
+
+    /**
      * Synchronise un type NetBox vers Mercator.
      *
      * $perimeterId : périmètre Mercator imposé aux objets créés ET mis à jour ; seuls les
@@ -123,6 +132,8 @@ class NetboxSyncService
         usort($items, fn ($a, $b) => ($a['_depth'] ?? 0) <=> ($b['_depth'] ?? 0));
 
         // ── 2. Lecture Mercator ───────────────────────────────────────────────
+
+        unset($this->referenceCache[$endpoint.'|'.$perimeterId]);
 
         try {
             $mercatorItems = $this->onlyPerimeter($mercator->getAll($endpoint), $perimeterId);
@@ -311,7 +322,9 @@ class NetboxSyncService
     private function buildReferenceIndexes(MercatorClientInterface $mercator, SyncHandler $handler, ?int $perimeterId, array $currentItems): array
     {
         $endpoint = $handler->mercatorEndpoint();
-        $load = fn (string $ep) => $ep === $endpoint ? $currentItems : $this->onlyPerimeter($mercator->getAll($ep), $perimeterId);
+        $load = fn (string $ep) => $ep === $endpoint
+            ? $currentItems
+            : $this->referenceCache[$ep.'|'.$perimeterId] ??= $this->onlyPerimeter($mercator->getAll($ep), $perimeterId);
 
         $refs = ['sites' => ['by_tag' => [], 'by_name' => []], 'buildings' => ['by_tag' => [], 'by_name' => []], 'bays' => ['by_tag' => []]];
 

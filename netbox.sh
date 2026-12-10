@@ -169,7 +169,8 @@ cmd_update() {
     compose pull
     resolve_port
     compose down
-    compose up -d --remove-orphans --force-recreate --no-deps netbox-postgres netbox-valkey netbox
+    # Pas de --force-recreate : après down, tous les conteneurs sont neufs.
+    compose up -d --remove-orphans --no-deps netbox-postgres netbox-valkey netbox
     wait_healthy
     compose up -d --remove-orphans
     echo ""
@@ -183,6 +184,7 @@ cmd_status() {
     echo -e "${CYAN}--- Conteneurs ---${NC}"
 
     local all_up=true
+    local count=0
 
     # Délimiteur | pour éviter les ambiguïtés avec les espaces dans "Up 11 seconds"
     while IFS='|' read -r name state health; do
@@ -206,10 +208,17 @@ cmd_status() {
         [[ -n "$health" ]] && health_str=" (${health})"
 
         printf "  %b  %-30s %s%s\n" "$icon" "$name" "$state" "$health_str"
+        count=$((count + 1))
 
     done < <(compose ps -a --format "{{.Name}}|{{.State}}|{{.Health}}" 2>/dev/null || true)
 
     echo ""
+    # Aucun conteneur : la boucle ne s'exécute pas, all_up resterait vrai.
+    if (( count == 0 )); then
+        echo -e "  ${RED}✘ Stack arrêté (aucun conteneur)${NC}"
+        return
+    fi
+
     if $all_up; then
         echo -e "  ${GREEN}✔ Stack opérationnel${NC}"
     else
@@ -391,6 +400,25 @@ cmd_help() {
 # -----------------------------------------------------------------------------
 
 COMMAND="${1:-help}"
+
+# Verrou exclusif pour les commandes qui modifient le stack : deux opérations
+# simultanées sur le même projet Compose (ex. « update » lancé pendant un
+# « start ») se marchent dessus — l'une supprime le conteneur que l'autre vient
+# de créer (« No such container »). Le verrou porte sur le nom du projet : il
+# vaut aussi pour un autre script qui piloterait le même projet.
+acquire_lock() {
+    local lock_file="${TMPDIR:-/tmp}/docker-compose-${PROJECT_NAME}.lock"
+    exec 9>"$lock_file"
+    if ! flock -n 9; then
+        echo -e "${RED}✘ Une autre opération est en cours sur le stack « ${PROJECT_NAME} » (verrou ${lock_file}).${NC}"
+        echo -e "${RED}  Attendez sa fin, puis relancez la commande.${NC}"
+        exit 1
+    fi
+}
+
+case "$COMMAND" in
+    start|stop|restart|down|update|seed|token) acquire_lock ;;
+esac
 
 case "$COMMAND" in
     start)   cmd_start ;;
