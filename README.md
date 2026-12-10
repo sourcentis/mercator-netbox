@@ -75,7 +75,7 @@ Le connecteur est développé par incréments, chacun livré avec ses tests :
 | e | `vlans`, `subnetworks` (parents des préfixes, VLAN) | ✅ disponible |
 | f | `physical_links` (câbles, breakout, alimentation en option) | ✅ disponible |
 | g | `tenant_groups`, `tenants`, `owner_groups`, `owners`, `owner_id` / `responsible_id` | ✅ disponible |
-| h | `networks` (VRF, opt-in) | à venir |
+| h | `networks` (VRF, opt-in), `network_id` des sous-réseaux | ✅ disponible |
 
 Tant qu'un type n'est pas disponible, `netbox:sync` l'affiche avec la mention « Type non encore disponible dans cette version du connecteur — ignoré », sans erreur. Ce document décrit le comportement cible.
 
@@ -675,7 +675,7 @@ Le connecteur n'envoie jamais la liste `subnetworks` d'un VLAN : l'API Mercator 
 | `role.name` | `type` |
 | `vlan` | `vlan_id` (VLAN tagué `{NETBOX}<vlan.id>`) |
 | plus long préfixe englobant, dans le même VRF | `subnetwork_id` (parent) |
-| `vrf` | `network_id` (avec le type `networks`, incrément h) ; en attendant, `description` |
+| `vrf` | `network_id` (réseau tagué `{NETBOX}<vrf.id>`, voir ci-dessous) |
 | `description`, `status`, `scope`, `is_pool`, `mark_utilized`, tags, custom fields | `description` |
 
 Les préfixes sont traités par profondeur croissante : un parent est créé avant ses enfants, y compris en dry-run. Le parent est calculé par le connecteur (l'API NetBox ne le fournit pas) sur l'ensemble des préfixes retenus, filtres de périmètre exclus : un préfixe synchronisé avec `--site` est rattaché à son parent hors filtre s'il existe déjà dans Mercator. Un même préfixe présent dans plusieurs VRF est suffixé par le nom du VRF (`10.0.0.0/24 (Global)`, `10.0.0.0/24 (VRF-A)`).
@@ -687,7 +687,21 @@ Passerelle par défaut, zone, DMZ et wifi n'ont pas d'équivalent NetBox : ils n
 | NetBox | Mercator |
 |---|---|
 | `name` | `name` |
-| `description`, `rd` | `description` |
+| — | `type` (`VRF`) |
+| `description`, `comments`, `rd`, `import_targets` / `export_targets`, `enforce_unique`, tags, custom fields | `description` |
+
+- Type **opt-in** : `--type=networks` ou `NETBOX_SYNC_NETWORKS=true`. Les VRF ne sont rattachés à aucun site : `--site` ne les filtre pas ; `--tenant` et `NETBOX_TAGS` oui.
+- Noms de VRF non uniques dans NetBox : homonymes suffixés par le route distinguisher (`Clients (65000:1)`), puis par le tenant.
+- La liste `subnetworks` d'un réseau n'est jamais envoyée (l'API Mercator réaffecterait tous les sous-réseaux) ; protocole et besoins de sécurité (DICT) restent saisis dans Mercator.
+
+**`network_id` des sous-réseaux** : les réseaux sont « gérés » par le connecteur dès qu'au moins un réseau Mercator est tagué `{NETBOX}` ou que `NETBOX_SYNC_NETWORKS=true`.
+
+| Cas | `network_id` envoyé | VRF dans `description` |
+|---|---|---|
+| Réseaux non gérés | jamais (valeur Mercator conservée) | oui |
+| Préfixe dans un VRF synchronisé | réseau du VRF | non |
+| Préfixe global (sans VRF) | `null` | — |
+| VRF absent de Mercator (filtré…) | rien (valeur conservée), warning une fois | oui |
 
 #### Liens physiques (`dcim/cables` → `physical-links`)
 
@@ -983,6 +997,7 @@ Les tests utilisent **Mockery**, `Http::fake()` et des doubles en mémoire de Ne
 | `NetboxSyncServiceTest` | Création avec `ext_refs` et périmètre, idempotence (objets inchangés non réécrits), réconciliation par tag puis par nom (objets non tagués seulement, références `{GLPI}` préservées), nom déjà pris (`(#id)` sans 422), noms tronqués à 64 caractères, homonymes (slug du site, « site / location », `#id`, indépendants de l'ordre et des filtres), hiérarchie des locations (écriture et dry-run, références partagées entre types), orphelins (`delete` / `old` / `keep`, exclusion par statut, filtres de périmètre), filtres envoyés à NetBox, statut filtré côté connecteur, périmètre Mercator, erreur sur un objet, endpoint absent |
 | `EntitySyncTest` | Entités des tenants, owners et groupes (types, parents, description), tenant et owner homonymes sur une seule Entité sans réécriture, reprise d'une Entité existante, jamais supprimée ni renommée (warning), filtre `--tenant`, dry-run |
 | `OwnershipTest` | `owner_id` / `responsible_id` résolus, `null` sans tenant, champ `owner` absent (NetBox < 4.5), Entité absente (valeur conservée, un warning), Mercator sans `owner_id` (description), liens physiques |
+| `NetworkSyncTest` | VRF réel (RD, route targets), homonymes par RD, `network_id` selon que les réseaux sont gérés, préfixe global, VRF absent (warning), réseaux créés dans le même run (écriture et dry-run) |
 | `PhysicalLinkSyncTest` | Câbles réels (switch ↔ serveur, circuit et alimentation ignorés), alimentation en option, idempotence et références `{GLPI}` préservées, ancienne extrémité remise à `null`, breakout (paires taguées, breakout déséquilibré), device absent, orphelins (`delete`, `old`, non tagués et hors filtre conservés), dry-run |
 | `LinkSyncTest` | `vm_links` (hôte et cluster, liens à jour non réécrits, liens NetBox obsolètes remplacés, liens des autres sources conservés, cibles absentes, filtres, dry-run, erreur), `cluster_links` (côté serveur physique) |
 | `Mappers/VirtualizationMappersTest` | Clusters (type, groupe, portée) et VM (rôle, plateforme, conversions vCPU / mémoire / disque, IP, statut actif) |

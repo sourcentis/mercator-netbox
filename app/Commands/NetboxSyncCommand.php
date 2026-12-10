@@ -26,6 +26,7 @@ use App\Services\Netbox\Handlers\RackSyncHandler;
 use App\Services\Netbox\Handlers\SiteSyncHandler;
 use App\Services\Netbox\Handlers\VirtualMachineSyncHandler;
 use App\Services\Netbox\Handlers\VlanSyncHandler;
+use App\Services\Netbox\Handlers\VrfSyncHandler;
 use App\Services\Netbox\Links\ClusterLinkSyncService;
 use App\Services\Netbox\Links\PhysicalLinkSyncService;
 use App\Services\Netbox\Links\VmLinkSyncService;
@@ -63,6 +64,7 @@ class NetboxSyncCommand extends Command
         'tenants' => TenantSyncHandler::class,
         'owner_groups' => OwnerGroupSyncHandler::class,
         'owners' => OwnerSyncHandler::class,
+        'networks' => VrfSyncHandler::class,
         'vlans' => VlanSyncHandler::class,
         'subnetworks' => PrefixSyncHandler::class,
         'physical_switches' => PhysicalSwitchSyncHandler::class,

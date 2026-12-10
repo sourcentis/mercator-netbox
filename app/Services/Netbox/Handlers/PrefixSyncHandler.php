@@ -4,6 +4,7 @@ namespace App\Services\Netbox\Handlers;
 
 use App\Services\Netbox\Contracts\DisambiguatesHomonymNames;
 use App\Services\Netbox\Contracts\PreparesContext;
+use App\Services\Netbox\Contracts\SupportsNetworkResolution;
 use App\Services\Netbox\Contracts\SupportsVlanResolution;
 use App\Services\Netbox\Contracts\SyncHandler;
 use App\Services\Netbox\Handlers\Concerns\AppliesSiteScope;
@@ -17,7 +18,7 @@ use App\Services\Netbox\PrefixTree;
  * suffixés par le VRF (« Global » hors VRF), puis par le site. Traités par profondeur
  * croissante (_depth) pour créer les parents avant les enfants.
  */
-class PrefixSyncHandler implements DisambiguatesHomonymNames, PreparesContext, SupportsVlanResolution, SyncHandler
+class PrefixSyncHandler implements DisambiguatesHomonymNames, PreparesContext, SupportsNetworkResolution, SupportsVlanResolution, SyncHandler
 {
     use AppliesSiteScope;
 

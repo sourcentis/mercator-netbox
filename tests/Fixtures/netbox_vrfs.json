@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "display": "Alpha (65000:100)",
+    "name": "Alpha",
+    "rd": "65000:100",
+    "tenant": null,
+    "enforce_unique": false,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "import_targets": [
+      {
+        "id": 12,
+        "display": "65000:2",
+        "name": "65000:2",
+        "tenant": null,
+        "description": "Shared-export",
+        "owner": null,
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2022-04-08T00:35:24.949000Z",
+        "last_updated": "2022-04-08T00:35:24.949000Z"
+      },
+      {
+        "id": 1,
+        "display": "65000:101",
+        "name": "65000:101",
+        "tenant": null,
+        "description": "Alpha-import",
+        "owner": null,
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2022-04-08T00:28:03.747000Z",
+        "last_updated": "2022-04-08T00:28:03.747000Z"
+      }
+    ],
+    "export_targets": [
+      {
+        "id": 11,
+        "display": "65000:1",
+        "name": "65000:1",
+        "tenant": null,
+        "description": "Shared-import",
+        "owner": null,
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2022-04-08T00:34:04.990000Z",
+        "last_updated": "2022-04-08T00:34:04.990000Z"
+      },
+      {
+        "id": 2,
+        "display": "65000:102",
+        "name": "65000:102",
+        "tenant": null,
+        "description": "Alpha-import",
+        "owner": null,
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2022-04-08T00:28:03.823000Z",
+        "last_updated": "2022-04-08T00:28:03.823000Z"
+      }
+    ],
+    "tags": [],
+    "custom_fields": {},
+    "created": "2022-04-08T00:05:31.612000Z",
+    "last_updated": "2022-04-08T00:36:07.672000Z",
+    "ipaddress_count": 30,
+    "prefix_count": 4
+  },
+  {
+    "id": 6,
+    "display": "Shared (65000:1)",
+    "name": "Shared",
+    "rd": "65000:1",
+    "tenant": null,
+    "enforce_unique": true,
+    "description": "Shared services VRF",
+    "owner": null,
+    "comments": "",
+    "import_targets": [
+      {
+        "id": 11,
+        "display": "65000:1",
+        "name": "65000:1",
+        "tenant": null,
+        "description": "Shared-import",
+        "owner": null,
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2022-04-08T00:34:04.990000Z",
+        "last_updated": "2022-04-08T00:34:04.990000Z"
+      }
+    ],
+    "export_targets": [
+      {
+        "id": 12,
+        "display": "65000:2",
+        "name": "65000:2",
+        "tenant": null,
+        "description": "Shared-export",
+        "owner": null,
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2022-04-08T00:35:24.949000Z",
+        "last_updated": "2022-04-08T00:35:24.949000Z"
+      }
+    ],
+    "tags": [],
+    "custom_fields": {},
+    "created": "2022-04-08T00:32:05.517000Z",
+    "last_updated": "2022-04-08T00:35:51.384000Z",
+    "ipaddress_count": 0,
+    "prefix_count": 1
+  }
+]

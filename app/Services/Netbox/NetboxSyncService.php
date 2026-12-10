@@ -14,6 +14,7 @@ use App\Services\Netbox\Contracts\ReportsOrphans;
 use App\Services\Netbox\Contracts\RestrictsNameFallback;
 use App\Services\Netbox\Contracts\SupportsBayResolution;
 use App\Services\Netbox\Contracts\SupportsCustomExtRefsTag;
+use App\Services\Netbox\Contracts\SupportsNetworkResolution;
 use App\Services\Netbox\Contracts\SupportsVlanResolution;
 use App\Services\Netbox\Contracts\SyncHandler;
 use App\Services\Netbox\Contracts\YieldsSharedRecords;
@@ -47,7 +48,7 @@ class NetboxSyncService
      * filterItem() (rôle d'un device…) et calculer les libellés d'homonymes. NetBox
      * ignore les champs inexistants pour un modèle donné.
      */
-    private const PROBE_FIELDS = 'id,name,display,status,role,site,location,parent,group,tenant,cluster,scope,vid,prefix,vrf,tags,_depth';
+    private const PROBE_FIELDS = 'id,name,display,status,role,site,location,parent,group,tenant,cluster,scope,vid,prefix,vrf,rd,tags,_depth';
 
     /**
      * Références créées ou mises à jour pendant ce run, tous types confondus (même
@@ -57,7 +58,7 @@ class NetboxSyncService
      *
      * @var array<string, array<string, mixed>>
      */
-    private array $runRefs = ['sites' => [], 'buildings' => [], 'bays' => [], 'vlans' => [], 'subnetworks' => [], 'entities' => []];
+    private array $runRefs = ['sites' => [], 'buildings' => [], 'bays' => [], 'vlans' => [], 'subnetworks' => [], 'networks' => [], 'entities' => []];
 
     /** Endpoint Mercator des Entités (sans owner_id / responsible_id). */
     private const ENTITIES_ENDPOINT = 'entities';
@@ -69,6 +70,7 @@ class NetboxSyncService
     private const TAG_REFERENCES = [
         'bays' => ['bays', SupportsBayResolution::class],
         'vlans' => ['vlans', SupportsVlanResolution::class],
+        'networks' => ['networks', SupportsNetworkResolution::class],
         'subnetworks' => ['subnetworks', null],
     ];
 
@@ -435,6 +437,7 @@ class NetboxSyncService
             'bays' => ['bays', $mercatorId],
             'vlans' => ['vlans', $mercatorId],
             'subnetworks' => ['subnetworks', $mercatorId],
+            'networks' => ['networks', $mercatorId],
             default => [null, null],
         };
 

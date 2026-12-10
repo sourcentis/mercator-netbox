@@ -20,23 +20,61 @@ class PrefixMapper
      * - vlan_id       ← VLAN du préfixe (VLAN Mercator tagué {NETBOX}<id>) ;
      * - subnetwork_id ← préfixe parent (plus long préfixe englobant du même VRF, cf.
      *                   PrefixTree), créé avant lui (traitement par profondeur) ;
-     * - VRF, portée, tenant, statut, is_pool… → description (le VRF deviendra network_id
-     *   avec le type networks).
+     * - network_id    ← VRF (réseau Mercator tagué {NETBOX}<id>, type opt-in networks).
+     *                   Réseaux non gérés par le connecteur (aucun réseau tagué, type
+     *                   networks désactivé) : network_id n'est jamais envoyé et le VRF
+     *                   est reporté dans la description ;
+     * - portée, statut, is_pool… → description.
      * Passerelle, zone, DMZ et wifi n'existent pas dans NetBox : non envoyés, ils restent
      * saisissables dans Mercator.
      */
     public function map(array $item, array $context): array
     {
         $role = trim((string) ($item['role']['name'] ?? ''));
+        [$network, $networkResolved] = $this->resolveNetwork($item['vrf'] ?? null, $context);
 
-        return [
+        $payload = [
             'name' => $item['prefix'],
             'address' => $item['prefix'],
             'type' => $role === '' ? null : $role,
             'vlan_id' => $this->resolveVlan($item['vlan'] ?? null, $context),
             'subnetwork_id' => $this->resolveParent((string) $item['id'], $context),
-            'description' => $this->buildDescription($item, ['prefix', 'role', 'vlan', 'family', 'children', 'scope_type', 'scope_id']),
         ];
+
+        if ($networkResolved) {
+            $payload['network_id'] = $network;
+        }
+
+        $mapped = ['prefix', 'role', 'vlan', 'family', 'children', 'scope_type', 'scope_id'];
+
+        return $payload + ['description' => $this->buildDescription($item, $networkResolved ? [...$mapped, 'vrf'] : $mapped)];
+    }
+
+    /**
+     * @return array{0: ?int, 1: bool} network_id et « à envoyer »
+     */
+    private function resolveNetwork(?array $vrf, array $context): array
+    {
+        $networks = $context['refs']['networks']['by_tag'] ?? [];
+        $managed = $networks !== [] || (bool) config('netbox.sync.networks', false);
+
+        if (! $managed) {
+            return [null, false];
+        }
+
+        if (! isset($vrf['id'])) {
+            return [null, true];
+        }
+
+        $id = $networks[(string) $vrf['id']] ?? null;
+
+        if ($id === null) {
+            $this->warnUnresolved('VRF', $vrf, 'networks', $context);
+
+            return [null, false];
+        }
+
+        return [$id, true];
     }
 
     private function resolveVlan(?array $vlan, array $context): ?int
