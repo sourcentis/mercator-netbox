@@ -7,9 +7,11 @@ use App\Services\Netbox\Concerns\FiltersMercatorPerimeter;
 use App\Services\Netbox\Concerns\ReadsNetboxExtRefs;
 use App\Services\Netbox\Contracts\DisambiguatesHomonymNames;
 use App\Services\Netbox\Contracts\NetboxClientInterface;
+use App\Services\Netbox\Contracts\PreparesContext;
 use App\Services\Netbox\Contracts\RestrictsNameFallback;
 use App\Services\Netbox\Contracts\SupportsBayResolution;
 use App\Services\Netbox\Contracts\SupportsCustomExtRefsTag;
+use App\Services\Netbox\Contracts\SupportsVlanResolution;
 use App\Services\Netbox\Contracts\SyncHandler;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -39,7 +41,7 @@ class NetboxSyncService
      * filterItem() (rôle d'un device…) et calculer les libellés d'homonymes. NetBox
      * ignore les champs inexistants pour un modèle donné.
      */
-    private const PROBE_FIELDS = 'id,name,display,status,role,site,location,parent,group,tenant,cluster,scope,tags,_depth';
+    private const PROBE_FIELDS = 'id,name,display,status,role,site,location,parent,group,tenant,cluster,scope,vid,prefix,vrf,tags,_depth';
 
     /**
      * Références créées ou mises à jour pendant ce run, tous types confondus (même
@@ -49,7 +51,17 @@ class NetboxSyncService
      *
      * @var array<string, array<string, mixed>>
      */
-    private array $runRefs = ['sites' => [], 'buildings' => [], 'bays' => []];
+    private array $runRefs = ['sites' => [], 'buildings' => [], 'bays' => [], 'vlans' => [], 'subnetworks' => []];
+
+    /**
+     * Références résolues par tag seul : type de référence → [endpoint Mercator, marqueur du
+     * handler qui en a besoin (null : l'endpoint en cours de synchronisation)].
+     */
+    private const TAG_REFERENCES = [
+        'bays' => ['bays', SupportsBayResolution::class],
+        'vlans' => ['vlans', SupportsVlanResolution::class],
+        'subnetworks' => ['subnetworks', null],
+    ];
 
     /**
      * Collections Mercator de référence (sites, bâtiments, baies) déjà lues pendant ce
@@ -155,6 +167,10 @@ class NetboxSyncService
             'endpoint' => $endpoint,
             'refs' => $this->buildReferenceIndexes($mercator, $handler, $perimeterId, $mercatorItems),
         ];
+
+        if ($handler instanceof PreparesContext) {
+            $context += $handler->prepareContext($homonymPopulation);
+        }
 
         // ── 3. Index de réconciliation ────────────────────────────────────────
         // Par tag ext_refs ({NETBOX}<id>) d'abord ; le nom (minuscules) ne sert que de
@@ -328,7 +344,7 @@ class NetboxSyncService
             ? $currentItems
             : $this->referenceCache[$ep.'|'.$perimeterId] ??= $this->onlyPerimeter($mercator->getAll($ep), $perimeterId);
 
-        $refs = ['sites' => ['by_tag' => [], 'by_name' => []], 'buildings' => ['by_tag' => [], 'by_name' => []], 'bays' => ['by_tag' => []]];
+        $refs = ['sites' => ['by_tag' => [], 'by_name' => []], 'buildings' => ['by_tag' => [], 'by_name' => []]];
 
         foreach ($load('sites') as $site) {
             if (($id = $this->extractNetboxId($site['ext_refs'] ?? null, self::DEFAULT_TAG)) !== null) {
@@ -345,10 +361,15 @@ class NetboxSyncService
             $refs['buildings']['by_name'][mb_strtolower(trim((string) $building['name']))][] = $entry;
         }
 
-        if ($handler instanceof SupportsBayResolution) {
-            foreach ($load('bays') as $bay) {
-                if (($id = $this->extractNetboxId($bay['ext_refs'] ?? null, self::DEFAULT_TAG)) !== null) {
-                    $refs['bays']['by_tag'][$id] = $bay['id'];
+        foreach (self::TAG_REFERENCES as $kind => [$referenceEndpoint, $marker]) {
+            $refs[$kind] = ['by_tag' => []];
+            $needed = $marker === null ? $referenceEndpoint === $endpoint : $handler instanceof $marker;
+
+            if ($needed) {
+                foreach ($load($referenceEndpoint) as $item) {
+                    if (($id = $this->extractNetboxId($item['ext_refs'] ?? null, self::DEFAULT_TAG)) !== null) {
+                        $refs[$kind]['by_tag'][$id] = $item['id'];
+                    }
                 }
             }
         }
@@ -371,6 +392,8 @@ class NetboxSyncService
             'sites' => ['sites', $mercatorId],
             'buildings' => ['buildings', ['id' => $mercatorId, 'site_id' => $payload['site_id'] ?? null]],
             'bays' => ['bays', $mercatorId],
+            'vlans' => ['vlans', $mercatorId],
+            'subnetworks' => ['subnetworks', $mercatorId],
             default => [null, null],
         };
 
@@ -447,7 +470,8 @@ class NetboxSyncService
     {
         $groups = [];
         foreach ($population as $item) {
-            $name = mb_strtolower(trim((string) ($item['name'] ?? '')));
+            // Un préfixe NetBox n'a pas de nom : il est nommé (et regroupé) par son préfixe.
+            $name = mb_strtolower(trim((string) ($item['name'] ?? $item['prefix'] ?? '')));
             if ($name !== '') {
                 $groups[$name][] = $item;
             }

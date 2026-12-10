@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "url": "http://localhost:8001/api/ipam/vlans/1/",
+    "display_url": "http://localhost:8001/ipam/vlans/1/",
+    "display": "Data (100)",
+    "site": {
+      "id": 2,
+      "url": "http://localhost:8001/api/dcim/sites/2/",
+      "display": "DM-Akron",
+      "name": "DM-Akron",
+      "slug": "dm-akron",
+      "description": ""
+    },
+    "group": null,
+    "vid": 100,
+    "name": "Data",
+    "tenant": {
+      "id": 5,
+      "url": "http://localhost:8001/api/tenancy/tenants/5/",
+      "display": "Dunder-Mifflin, Inc.",
+      "name": "Dunder-Mifflin, Inc.",
+      "slug": "dunder-mifflin",
+      "description": ""
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "role": {
+      "id": 1,
+      "url": "http://localhost:8001/api/ipam/roles/1/",
+      "display": "Access - Data",
+      "name": "Access - Data",
+      "slug": "access-data",
+      "description": ""
+    },
+    "description": "",
+    "qinq_role": null,
+    "qinq_svlan": null,
+    "owner": null,
+    "comments": "",
+    "l2vpn_termination": null,
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-30T00:00:00Z",
+    "last_updated": "2021-03-10T20:55:36.697000Z",
+    "prefix_count": 1
+  },
+  {
+    "id": 2,
+    "url": "http://localhost:8001/api/ipam/vlans/2/",
+    "display_url": "http://localhost:8001/ipam/vlans/2/",
+    "display": "Voice (200)",
+    "site": {
+      "id": 2,
+      "url": "http://localhost:8001/api/dcim/sites/2/",
+      "display": "DM-Akron",
+      "name": "DM-Akron",
+      "slug": "dm-akron",
+      "description": ""
+    },
+    "group": null,
+    "vid": 200,
+    "name": "Voice",
+    "tenant": {
+      "id": 5,
+      "url": "http://localhost:8001/api/tenancy/tenants/5/",
+      "display": "Dunder-Mifflin, Inc.",
+      "name": "Dunder-Mifflin, Inc.",
+      "slug": "dunder-mifflin",
+      "description": ""
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "role": {
+      "id": 2,
+      "url": "http://localhost:8001/api/ipam/roles/2/",
+      "display": "Access - Voice",
+      "name": "Access - Voice",
+      "slug": "access-voice",
+      "description": ""
+    },
+    "description": "",
+    "qinq_role": null,
+    "qinq_svlan": null,
+    "owner": null,
+    "comments": "",
+    "l2vpn_termination": null,
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-30T00:00:00Z",
+    "last_updated": "2021-03-10T20:55:36.763000Z",
+    "prefix_count": 1
+  }
+]

@@ -72,7 +72,7 @@ Le connecteur est développé par incréments, chacun livré avec ses tests :
 | b | `sites`, `locations`, `racks` (service de synchronisation, homonymes, orphelins) | ✅ disponible |
 | c | Devices : neuf types d'équipements, routage par rôle | ✅ disponible |
 | d | `clusters`, `logical_servers`, `vm_links`, `cluster_links` (liens fusionnés avec ceux des autres sources) | ✅ disponible |
-| e | `vlans`, `subnetworks` | à venir |
+| e | `vlans`, `subnetworks` (parents des préfixes, VLAN) | ✅ disponible |
 | f | `physical_links` (câbles) | à venir |
 | g | `tenant_groups`, `tenants`, `owner_groups`, `owners`, `owner_id` / `responsible_id` | à venir |
 | h | `networks` (VRF, opt-in) | à venir |
@@ -641,22 +641,29 @@ Les noms de VM ne sont uniques que par cluster et tenant : homonymes suffixés p
 
 | NetBox | Mercator |
 |---|---|
-| `name` | `name` |
-| `vid` | `vlan_id` |
-| `description`, `group`, `site`, `status`, `role` | `description` |
+| `name` (complété par le numéro s'il fait moins de 3 caractères : `10 (vid 10)`) | `name` |
+| `vid` | `vlan_id` (numéro 802.1Q) |
+| `role.name` | `type` |
+| `description`, `site`, `group`, `tenant`, `status`, QinQ, tags, custom fields | `description` |
 
-Les noms de VLAN NetBox n'étant pas uniques, la réconciliation se fait **par tag uniquement** (pas de repli par nom).
+Les noms de VLAN se répètent d'un site à l'autre (19 VLAN `Data` dans le jeu de démonstration) : les homonymes sont suffixés par le slug du site (à défaut le groupe de VLAN), puis par le groupe, puis par le numéro — `Data (dm-akron)`, `Data (dm-albany)`. Le repli par nom ne peut donc reprendre qu'un VLAN Mercator portant un nom unique dans NetBox (ou déjà suffixé).
+
+Le connecteur n'envoie jamais la liste `subnetworks` d'un VLAN : l'API Mercator réaffecterait alors tous les sous-réseaux du VLAN. Le lien est porté par le `vlan_id` de chaque sous-réseau.
 
 #### Sous-réseaux (`ipam/prefixes` → `subnetworks`)
 
 | NetBox | Mercator |
 |---|---|
-| `prefix` | `address` et `name` |
-| `description` | `description` |
-| `vlan` | `vlan_id` (tag `{NETBOX}<vlan.id>`) |
-| `vrf` | `network_id` (si `networks` est synchronisé) |
-| plus long préfixe englobant dans le même VRF | `subnetwork_id` (parent) |
-| `is_pool`, `mark_utilized`, `status`, `role`, `scope` | `description` |
+| `prefix` | `name` et `address` |
+| `role.name` | `type` |
+| `vlan` | `vlan_id` (VLAN tagué `{NETBOX}<vlan.id>`) |
+| plus long préfixe englobant, dans le même VRF | `subnetwork_id` (parent) |
+| `vrf` | `network_id` (avec le type `networks`, incrément h) ; en attendant, `description` |
+| `description`, `status`, `scope`, `tenant`, `is_pool`, `mark_utilized`, tags, custom fields | `description` |
+
+Les préfixes sont traités par profondeur croissante : un parent est créé avant ses enfants, y compris en dry-run. Le parent est calculé par le connecteur (l'API NetBox ne le fournit pas) sur l'ensemble des préfixes retenus, filtres de périmètre exclus : un préfixe synchronisé avec `--site` est rattaché à son parent hors filtre s'il existe déjà dans Mercator. Un même préfixe présent dans plusieurs VRF est suffixé par le nom du VRF (`10.0.0.0/24 (Global)`, `10.0.0.0/24 (VRF-A)`).
+
+Passerelle par défaut, zone, DMZ et wifi n'ont pas d'équivalent NetBox : ils ne sont pas envoyés et restent saisissables dans Mercator.
 
 #### Réseaux (`ipam/vrfs` → `networks`, opt-in)
 
@@ -952,6 +959,9 @@ Les tests utilisent **Mockery**, `Http::fake()` et des doubles en mémoire de Ne
 | `NetboxSyncServiceTest` | Création avec `ext_refs` et périmètre, idempotence (objets inchangés non réécrits), réconciliation par tag puis par nom (objets non tagués seulement, références `{GLPI}` préservées), nom déjà pris (`(#id)` sans 422), noms tronqués à 64 caractères, homonymes (slug du site, « site / location », `#id`, indépendants de l'ordre et des filtres), hiérarchie des locations (écriture et dry-run, références partagées entre types), orphelins (`delete` / `old` / `keep`, exclusion par statut, filtres de périmètre), filtres envoyés à NetBox, statut filtré côté connecteur, périmètre Mercator, erreur sur un objet, endpoint absent |
 | `LinkSyncTest` | `vm_links` (hôte et cluster, liens à jour non réécrits, liens NetBox obsolètes remplacés, liens des autres sources conservés, cibles absentes, filtres, dry-run, erreur), `cluster_links` (côté serveur physique) |
 | `Mappers/VirtualizationMappersTest` | Clusters (type, groupe, portée) et VM (rôle, plateforme, conversions vCPU / mémoire / disque, IP, statut actif) |
+| `IpamSyncTest` | VLAN homonymes par site, préfixes parents avant enfants avec VLAN et parent résolus (écriture et dry-run), même préfixe dans plusieurs VRF, parent hors filtre de site |
+| `PrefixTreeTest` | Parent le plus proche (chaîne réelle NetBox), même VRF uniquement, IPv6, préfixes invalides et identiques, 20 000 préfixes en moins de 2 s |
+| `Mappers/IpamMappersTest` | VLAN (numéro, rôle, nom trop court complété), préfixe (adresse, VLAN, parent, VRF en description), VLAN introuvable signalé une fois |
 | `DeviceSyncTest` | Devices réels répartis par rôle, changement de rôle (retrait de l'ancien endpoint), devices non routés sans effet, reprise d'un device GLPI de même nom, homonymes par tenant et par endpoint, sites / bâtiments / baies Mercator lus une seule fois |
 | `DeviceRoleRouterTest` | Routage par slug ou nom de rôle, configuration, rôle routé vers plusieurs types, devices sans routage comptés une fois |
 | `Mappers/DeviceMapperTest` | Champs par endpoint (manufacturer / model ou vendor / product, `bay_id`, `address_ip`, `operating_system`), devices sans nom (`display`), IP sans préfixe, description |

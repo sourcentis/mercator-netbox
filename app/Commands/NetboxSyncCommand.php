@@ -17,9 +17,11 @@ use App\Services\Netbox\Handlers\Devices\StorageDeviceSyncHandler;
 use App\Services\Netbox\Handlers\Devices\WifiTerminalSyncHandler;
 use App\Services\Netbox\Handlers\Devices\WorkstationSyncHandler;
 use App\Services\Netbox\Handlers\LocationSyncHandler;
+use App\Services\Netbox\Handlers\PrefixSyncHandler;
 use App\Services\Netbox\Handlers\RackSyncHandler;
 use App\Services\Netbox\Handlers\SiteSyncHandler;
 use App\Services\Netbox\Handlers\VirtualMachineSyncHandler;
+use App\Services\Netbox\Handlers\VlanSyncHandler;
 use App\Services\Netbox\Links\ClusterLinkSyncService;
 use App\Services\Netbox\Links\VmLinkSyncService;
 use App\Services\Netbox\NetboxSyncService;
@@ -52,6 +54,8 @@ class NetboxSyncCommand extends Command
         'sites' => SiteSyncHandler::class,
         'locations' => LocationSyncHandler::class,
         'racks' => RackSyncHandler::class,
+        'vlans' => VlanSyncHandler::class,
+        'subnetworks' => PrefixSyncHandler::class,
         'physical_switches' => PhysicalSwitchSyncHandler::class,
         'physical_routers' => PhysicalRouterSyncHandler::class,
         'physical_security_devices' => PhysicalSecurityDeviceSyncHandler::class,
