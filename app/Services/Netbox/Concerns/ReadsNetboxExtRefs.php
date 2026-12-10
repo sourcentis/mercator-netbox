@@ -23,6 +23,26 @@ trait ReadsNetboxExtRefs
     }
 
     /**
+     * ext_refs à envoyer : références des autres sources (et des autres tags NetBox)
+     * préservées dans leur ordre, puis "<tag><id>" ; une référence existante de ce tag
+     * est remplacée.
+     */
+    protected function withNetboxRef(?string $existing, string $tag, string $netboxId): string
+    {
+        $others = [];
+
+        foreach (explode('|', (string) $existing) as $ref) {
+            $ref = trim($ref);
+
+            if ($ref !== '' && ! (str_starts_with($ref, $tag) && ctype_digit(substr($ref, strlen($tag))))) {
+                $others[] = $ref;
+            }
+        }
+
+        return implode('|', [...$others, $tag.$netboxId]);
+    }
+
+    /**
      * Objets Mercator tagués {NETBOX}<id>, indexés par identifiant NetBox.
      *
      * @return array<string, array>

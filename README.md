@@ -73,7 +73,7 @@ Le connecteur est développé par incréments, chacun livré avec ses tests :
 | c | Devices : neuf types d'équipements, routage par rôle | ✅ disponible |
 | d | `clusters`, `logical_servers`, `vm_links`, `cluster_links` (liens fusionnés avec ceux des autres sources) | ✅ disponible |
 | e | `vlans`, `subnetworks` (parents des préfixes, VLAN) | ✅ disponible |
-| f | `physical_links` (câbles) | à venir |
+| f | `physical_links` (câbles, breakout, alimentation en option) | ✅ disponible |
 | g | `tenant_groups`, `tenants`, `owner_groups`, `owners`, `owner_id` / `responsible_id` | à venir |
 | h | `networks` (VRF, opt-in) | à venir |
 
@@ -199,6 +199,7 @@ Copiez `.env.sample` vers `.env` et renseignez les valeurs. Toute la configurati
 | `NETBOX_ALLOWED_STATUSES_VMS` | _(vide)_ | Surcharge pour les machines virtuelles | `active` |
 | `NETBOX_ALLOWED_STATUSES_PREFIXES` | _(vide)_ | Surcharge pour les préfixes | `active,reserved` |
 | `NETBOX_ALLOWED_STATUSES_VLANS` | _(vide)_ | Surcharge pour les VLAN | `active` |
+| `NETBOX_ALLOWED_STATUSES_CABLES` | _(vide : tous)_ | Statuts des câbles synchronisés ; **n'hérite pas** de `NETBOX_ALLOWED_STATUSES` | `connected` |
 | `NETBOX_SITES` | _(vide)_ | Slugs des sites à synchroniser ; vide = tous. `--site` est prioritaire | `paris,lyon` |
 | `NETBOX_TENANTS` | _(vide)_ | Slugs des tenants à synchroniser ; vide = tous. `--tenant` est prioritaire | `dsi` |
 | `NETBOX_TAGS` | _(vide)_ | Ne synchroniser que les objets portant l'un de ces tags ; vide = tous | `cartographie` |
@@ -679,13 +680,17 @@ Passerelle par défaut, zone, DMZ et wifi n'ont pas d'équivalent NetBox : ils n
 | terminaison A / B : nom du port | `src_port` / `dest_port` |
 | terminaison A / B : device | `<type>_src_id` / `<type>_dest_id` selon l'endpoint où le device est routé (`physical_switch_src_id`, `physical_server_dest_id`, `peripheral_src_id`…), résolu par tag `{NETBOX}<device.id>` |
 | `type` | `type` (`cat6`, `smf`…) |
-| `color` | `color` (`#rrggbb`) |
-| `label`, `description`, `length` / `length_unit`, `status` | `description` |
+| `color` (`ff5722`) | `color` (`#ff5722`) |
+| `label`, `description`, `comments`, `length` / `length_unit`, `status`, `tenant`, tags, custom fields | `description` |
 
-- Terminaisons prises en compte : interfaces, front ports, rear ports (les patch-panels sont des devices à router, par défaut vers `peripherals`), ports console et ports de serveur de console. Les câbles d'alimentation sont ignorés sauf `NETBOX_SYNC_POWER_CABLES=true` ; les terminaisons de circuit sont ignorées et comptées dans les logs.
+- Le connecteur possède les liens tagués `{NETBOX}` : les 24 champs d'extrémité sont envoyés, à `null` sauf les deux extrémités résolues. Un device qui change de type (routé d'abord vers `physical-routers`, puis vers `physical-switches`) ne laisse donc pas d'ancienne extrémité en place.
+- Terminaisons prises en compte : interfaces, front ports, rear ports (les patch-panels sont des devices à router, par défaut vers `peripherals`), ports console et ports de serveur de console. Câbles ignorés, comptés et résumés en fin de type (log info, détail en debug) :
+  - extrémité sur un **circuit** (32 câbles dans le jeu de démonstration) ;
+  - **câbles d'alimentation** (power port ↔ power outlet), sauf `NETBOX_SYNC_POWER_CABLES=true` ; les câbles vers une arrivée électrique (power feed) restent ignorés : elle n'a pas d'équivalent Mercator ;
+  - extrémité sur un **device absent de Mercator** (rôle non routé, filtré, ou — en dry-run — pas encore créé).
 - **Câbles à terminaisons multiples** (breakout) : si les deux côtés ont le même nombre de terminaisons, elles sont appariées dans l'ordre et chaque paire devient un lien ; la paire n°1 porte `{NETBOX}<cable.id>`, les suivantes `{NETBOX-CABLE-<n>}<cable.id>`. Sinon, le câble est ignoré avec un warning.
-- Un câble dont une extrémité appartient à un device non synchronisé (rôle non routé, filtré) est ignoré (log debug).
-- Les liens physiques Mercator **n'ont pas de nom** : réconciliation **par tag uniquement**. Un lien tagué `{NETBOX}` absent de NetBox est supprimé ; un lien non tagué n'est jamais touché (pas de `[OLD]`).
+- Statuts : `NETBOX_ALLOWED_STATUSES_CABLES` (`connected`, `planned`, `decommissioning`). Contrairement aux autres familles, elle **n'hérite pas** de `NETBOX_ALLOWED_STATUSES`, dont les valeurs (`active`…) n'existent pas pour un câble : l'hériter exclurait, donc supprimerait, tous les liens.
+- Les liens physiques Mercator **n'ont pas de nom** : réconciliation **par tag uniquement**. Un lien tagué dont le câble n'existe plus ou n'est plus synchronisable est orphelin (`delete` : supprimé ; `old` : description préfixée de `[OLD]` ; `keep` : conservé). Avec `--site` / `--tenant`, les liens des câbles hors filtre sont conservés. Un lien non tagué n'est jamais touché.
 
 ### Liens
 
@@ -957,6 +962,7 @@ Les tests utilisent **Mockery**, `Http::fake()` et des doubles en mémoire de Ne
 | `MercatorClientTest` | Lecture des collections Mercator (tableau JSON, pagination `links.next`), fiche d'un objet avec ses relations |
 | `SyncPlanTest` | Ordre imposé, types opt-in, `--type` multiples, types inconnus, liens d'un run partiel |
 | `NetboxSyncServiceTest` | Création avec `ext_refs` et périmètre, idempotence (objets inchangés non réécrits), réconciliation par tag puis par nom (objets non tagués seulement, références `{GLPI}` préservées), nom déjà pris (`(#id)` sans 422), noms tronqués à 64 caractères, homonymes (slug du site, « site / location », `#id`, indépendants de l'ordre et des filtres), hiérarchie des locations (écriture et dry-run, références partagées entre types), orphelins (`delete` / `old` / `keep`, exclusion par statut, filtres de périmètre), filtres envoyés à NetBox, statut filtré côté connecteur, périmètre Mercator, erreur sur un objet, endpoint absent |
+| `PhysicalLinkSyncTest` | Câbles réels (switch ↔ serveur, circuit et alimentation ignorés), alimentation en option, idempotence et références `{GLPI}` préservées, ancienne extrémité remise à `null`, breakout (paires taguées, breakout déséquilibré), device absent, orphelins (`delete`, `old`, non tagués et hors filtre conservés), dry-run |
 | `LinkSyncTest` | `vm_links` (hôte et cluster, liens à jour non réécrits, liens NetBox obsolètes remplacés, liens des autres sources conservés, cibles absentes, filtres, dry-run, erreur), `cluster_links` (côté serveur physique) |
 | `Mappers/VirtualizationMappersTest` | Clusters (type, groupe, portée) et VM (rôle, plateforme, conversions vCPU / mémoire / disque, IP, statut actif) |
 | `IpamSyncTest` | VLAN homonymes par site, préfixes parents avant enfants avec VLAN et parent résolus (écriture et dry-run), même préfixe dans plusieurs VRF, parent hors filtre de site |

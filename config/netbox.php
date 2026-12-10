@@ -71,6 +71,10 @@ return [
         'vms' => $parseList(env('NETBOX_ALLOWED_STATUSES_VMS')),
         'prefixes' => $parseList(env('NETBOX_ALLOWED_STATUSES_PREFIXES')),
         'vlans' => $parseList(env('NETBOX_ALLOWED_STATUSES_VLANS')),
+        // Câbles (connected, planned, decommissioning) : pas d'héritage de
+        // NETBOX_ALLOWED_STATUSES, dont les valeurs (active…) n'existent pas pour un
+        // câble et excluraient — donc supprimeraient — tous les liens physiques.
+        'cables' => $parseList(env('NETBOX_ALLOWED_STATUSES_CABLES')),
     ],
 
     // ── Routage des devices par rôle (slug ou nom, insensible à la casse) ─────

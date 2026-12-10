@@ -23,6 +23,7 @@ use App\Services\Netbox\Handlers\SiteSyncHandler;
 use App\Services\Netbox\Handlers\VirtualMachineSyncHandler;
 use App\Services\Netbox\Handlers\VlanSyncHandler;
 use App\Services\Netbox\Links\ClusterLinkSyncService;
+use App\Services\Netbox\Links\PhysicalLinkSyncService;
 use App\Services\Netbox\Links\VmLinkSyncService;
 use App\Services\Netbox\NetboxSyncService;
 use App\Services\Netbox\SyncFilters;
@@ -212,6 +213,24 @@ class NetboxSyncCommand extends Command
 
         foreach ($types as $type) {
             $this->line("  <fg=cyan>─── {$type} ───</>");
+
+            if ($type === 'physical_links') {
+                try {
+                    $stats = app(PhysicalLinkSyncService::class)->sync($netbox, $mercator, $dryRun, $perimeterId, $filters);
+                    $this->line(sprintf(
+                        '  <fg=green>+%d créés</>  <fg=yellow>~%d mis à jour</>  <fg=gray>=%d inchangés</>  <fg=red>-%d supprimés</>  <fg=gray>%d OLD</>  <fg=gray>%d ignorés</>  <fg=red>%d erreurs</>',
+                        $stats['created'], $stats['updated'], $stats['unchanged'], $stats['deleted'], $stats['marked_old'], $stats['skipped'], $stats['errors'],
+                    ));
+                    $this->mergeStats($globalStats, $stats);
+                } catch (Throwable $e) {
+                    $this->error('  Erreur lors de la sync physical_links : '.$e->getMessage());
+                    Log::error('[physical_links] Synchronisation interrompue : '.$e->getMessage());
+                    $globalStats['errors']++;
+                }
+                $this->line('');
+
+                continue;
+            }
 
             if (isset($this->links[$type])) {
                 try {

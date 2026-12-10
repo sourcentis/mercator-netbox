@@ -114,6 +114,11 @@ class FakeMercatorClient implements MercatorClientInterface
 
     private function assertNameAvailable(string $endpoint, array $item, ?int $id): void
     {
+        // Objets sans nom (liens physiques) : pas de contrainte d'unicité.
+        if (! array_key_exists('name', $item)) {
+            return;
+        }
+
         if (in_array($item['name'], $this->rejectNames, true)) {
             throw new RuntimeException("Erreur Mercator 422 sur {$endpoint} : The name field must be at least 3 characters.");
         }

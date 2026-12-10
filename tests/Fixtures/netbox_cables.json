@@ -1,0 +1,247 @@
+[
+  {
+    "id": 35,
+    "url": "http://localhost:8001/api/dcim/cables/35/",
+    "display_url": "http://localhost:8001/dcim/cables/35/",
+    "display": "#35",
+    "type": "cat5e",
+    "a_terminations": [
+      {
+        "object_type": "dcim.interface",
+        "object_id": 3,
+        "object": {
+          "id": 3,
+          "display": "GigabitEthernet0/1/0",
+          "device": {
+            "id": 1,
+            "url": "http://localhost:8001/api/dcim/devices/1/",
+            "display": "dmi01-akron-rtr01",
+            "name": "dmi01-akron-rtr01",
+            "description": ""
+          },
+          "name": "GigabitEthernet0/1/0",
+          "description": "",
+          "cable": {
+            "id": 35,
+            "url": "http://localhost:8001/api/dcim/cables/35/",
+            "display": "#35",
+            "label": "",
+            "description": ""
+          },
+          "_occupied": true
+        }
+      }
+    ],
+    "b_terminations": [
+      {
+        "object_type": "dcim.interface",
+        "object_id": 170,
+        "object": {
+          "id": 170,
+          "display": "GigabitEthernet1/0/1",
+          "device": {
+            "id": 14,
+            "url": "http://localhost:8001/api/dcim/devices/14/",
+            "display": "dmi01-akron-sw01",
+            "name": "dmi01-akron-sw01",
+            "description": ""
+          },
+          "name": "GigabitEthernet1/0/1",
+          "description": "",
+          "cable": {
+            "id": 35,
+            "url": "http://localhost:8001/api/dcim/cables/35/",
+            "display": "#35",
+            "label": "",
+            "description": ""
+          },
+          "_occupied": true
+        }
+      }
+    ],
+    "status": {
+      "value": "connected",
+      "label": "Connected"
+    },
+    "profile": null,
+    "tenant": null,
+    "bundle": null,
+    "label": "",
+    "color": "ff5722",
+    "length": null,
+    "length_unit": null,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-30T00:00:00Z",
+    "last_updated": "2020-12-30T19:30:36.660000Z"
+  },
+  {
+    "id": 1,
+    "url": "http://localhost:8001/api/dcim/cables/1/",
+    "display_url": "http://localhost:8001/dcim/cables/1/",
+    "display": "#1",
+    "type": "smf",
+    "a_terminations": [
+      {
+        "object_type": "circuits.circuittermination",
+        "object_id": 15,
+        "object": {
+          "id": 15,
+          "display": "DEOW4921: Termination Z",
+          "circuit": {
+            "id": 14,
+            "url": "http://localhost:8001/api/circuits/circuits/14/",
+            "display": "DEOW4921",
+            "cid": "DEOW4921",
+            "provider": {
+              "id": 5,
+              "url": "http://localhost:8001/api/circuits/providers/5/",
+              "display": "Level 3",
+              "name": "Level 3",
+              "slug": "level-3",
+              "description": ""
+            },
+            "description": ""
+          },
+          "term_side": "Z",
+          "description": "",
+          "cable": {
+            "id": 1,
+            "url": "http://localhost:8001/api/dcim/cables/1/",
+            "display": "#1",
+            "label": "",
+            "description": ""
+          },
+          "_occupied": true
+        }
+      }
+    ],
+    "b_terminations": [
+      {
+        "object_type": "dcim.interface",
+        "object_id": 157,
+        "object": {
+          "id": 157,
+          "display": "GigabitEthernet0/0/0",
+          "device": {
+            "id": 13,
+            "url": "http://localhost:8001/api/dcim/devices/13/",
+            "display": "dmi01-yonkers-rtr01",
+            "name": "dmi01-yonkers-rtr01",
+            "description": ""
+          },
+          "name": "GigabitEthernet0/0/0",
+          "description": "",
+          "cable": {
+            "id": 1,
+            "url": "http://localhost:8001/api/dcim/cables/1/",
+            "display": "#1",
+            "label": "",
+            "description": ""
+          },
+          "_occupied": true
+        }
+      }
+    ],
+    "status": {
+      "value": "connected",
+      "label": "Connected"
+    },
+    "profile": null,
+    "tenant": null,
+    "bundle": null,
+    "label": "",
+    "color": "ffeb3b",
+    "length": null,
+    "length_unit": null,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-30T00:00:00Z",
+    "last_updated": "2020-12-30T19:32:32.279000Z"
+  },
+  {
+    "id": 61,
+    "url": "http://localhost:8001/api/dcim/cables/61/",
+    "display_url": "http://localhost:8001/dcim/cables/61/",
+    "display": "#61",
+    "type": null,
+    "a_terminations": [
+      {
+        "object_type": "dcim.powerport",
+        "object_id": 1,
+        "object": {
+          "id": 1,
+          "display": "PSU0",
+          "device": {
+            "id": 1,
+            "url": "http://localhost:8001/api/dcim/devices/1/",
+            "display": "dmi01-akron-rtr01",
+            "name": "dmi01-akron-rtr01",
+            "description": ""
+          },
+          "name": "PSU0",
+          "description": "",
+          "cable": {
+            "id": 61,
+            "url": "http://localhost:8001/api/dcim/cables/61/",
+            "display": "#61",
+            "label": "",
+            "description": ""
+          },
+          "_occupied": true
+        }
+      }
+    ],
+    "b_terminations": [
+      {
+        "object_type": "dcim.poweroutlet",
+        "object_id": 1,
+        "object": {
+          "id": 1,
+          "display": "Outlet 1",
+          "device": {
+            "id": 27,
+            "url": "http://localhost:8001/api/dcim/devices/27/",
+            "display": "dmi01-akron-pdu01",
+            "name": "dmi01-akron-pdu01",
+            "description": ""
+          },
+          "name": "Outlet 1",
+          "description": "",
+          "cable": {
+            "id": 61,
+            "url": "http://localhost:8001/api/dcim/cables/61/",
+            "display": "#61",
+            "label": "",
+            "description": ""
+          },
+          "_occupied": true
+        }
+      }
+    ],
+    "status": {
+      "value": "connected",
+      "label": "Connected"
+    },
+    "profile": null,
+    "tenant": null,
+    "bundle": null,
+    "label": "",
+    "color": "000000",
+    "length": null,
+    "length_unit": null,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-30T00:00:00Z",
+    "last_updated": "2020-12-30T19:40:56.732000Z"
+  }
+]
