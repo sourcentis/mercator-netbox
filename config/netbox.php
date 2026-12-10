@@ -62,6 +62,9 @@ return [
 
     // Statuts NetBox acceptés (valeurs : active, planned, staged, offline…) ;
     // vide = tous. Les surcharges par famille remplacent la valeur par défaut.
+    // Filtrés côté connecteur, pas par la requête NetBox : NetBox répond 400 à un
+    // statut inconnu du modèle, or les choix diffèrent (« retired » existe pour un
+    // site, pas pour un rack ; « offline » pour un device, pas pour un site).
     'allowed_statuses' => [
         'default' => $parseList(env('NETBOX_ALLOWED_STATUSES')),
         'devices' => $parseList(env('NETBOX_ALLOWED_STATUSES_DEVICES')),

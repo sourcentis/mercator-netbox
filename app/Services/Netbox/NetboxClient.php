@@ -194,8 +194,32 @@ class NetboxClient implements NetboxClientInterface
             $status === 403 => "Accès NetBox refusé sur {$path} (HTTP 403){$detail} : le jeton doit avoir la permission de lecture (view) sur cet objet",
             $status === 404 => "Endpoint NetBox introuvable : {$path} (HTTP 404) — version de NetBox trop ancienne ou NETBOX_URL incorrecte",
             $status === 429 => "NetBox limite le débit (HTTP 429) sur {$path} : nouvelles tentatives épuisées",
+            $status === 400 => "Requête refusée par NetBox sur {$path} (HTTP 400)".$this->validationDetail($response).' : vérifiez les filtres (NETBOX_SITES, NETBOX_TENANTS, NETBOX_TAGS…)',
             default => "Erreur NetBox sur {$path} : HTTP {$status}{$detail}",
         });
+    }
+
+    /**
+     * Erreurs de validation NetBox (HTTP 400) : {"site": ["Select a valid choice. x is
+     * not one of the available choices."]} → " — site : Select a valid choice…".
+     */
+    private function validationDetail(Response $response): string
+    {
+        $errors = $response->json();
+
+        if (! is_array($errors)) {
+            return '';
+        }
+
+        $parts = [];
+        foreach ($errors as $field => $messages) {
+            $text = implode(' ', array_filter(array_map(fn ($m) => is_scalar($m) ? (string) $m : null, (array) $messages)));
+            if ($text !== '') {
+                $parts[] = is_string($field) ? "{$field} : {$text}" : $text;
+            }
+        }
+
+        return $parts === [] ? '' : ' — '.implode(' ; ', $parts);
     }
 
     private function backoff(int $attempt, ?Response $response, string $reason): void
