@@ -169,7 +169,8 @@ cmd_update() {
     compose pull
     resolve_port
     compose down
-    compose up -d --remove-orphans --force-recreate --no-deps netbox-postgres netbox-valkey netbox
+    # Pas de --force-recreate : après down, tous les conteneurs sont neufs.
+    compose up -d --remove-orphans --no-deps netbox-postgres netbox-valkey netbox
     wait_healthy
     compose up -d --remove-orphans
     echo ""
@@ -183,6 +184,7 @@ cmd_status() {
     echo -e "${CYAN}--- Conteneurs ---${NC}"
 
     local all_up=true
+    local count=0
 
     # Délimiteur | pour éviter les ambiguïtés avec les espaces dans "Up 11 seconds"
     while IFS='|' read -r name state health; do
@@ -206,10 +208,17 @@ cmd_status() {
         [[ -n "$health" ]] && health_str=" (${health})"
 
         printf "  %b  %-30s %s%s\n" "$icon" "$name" "$state" "$health_str"
+        count=$((count + 1))
 
     done < <(compose ps -a --format "{{.Name}}|{{.State}}|{{.Health}}" 2>/dev/null || true)
 
     echo ""
+    # Aucun conteneur : la boucle ne s'exécute pas, all_up resterait vrai.
+    if (( count == 0 )); then
+        echo -e "  ${RED}✘ Stack arrêté (aucun conteneur)${NC}"
+        return
+    fi
+
     if $all_up; then
         echo -e "  ${GREEN}✔ Stack opérationnel${NC}"
     else
@@ -310,6 +319,79 @@ PYTHON
     echo -e "  ${YELLOW}Copiez cette ligne dans .env (conservée dans $(basename "$TOKEN_FILE")).${NC}"
 }
 
+# Complète le jeu de démo avec ce que netbox-demo-data ne contient pas :
+#  - hyperviseurs (rôle « server ») membres de clusters, hôtes de VM : cluster_links et
+#    vm_links ;
+#  - owners NetBox (≥ 4.5) : owner_groups / owners / responsible_id.
+# Idempotent : relancer ne crée rien de plus et réapplique les affectations.
+cmd_seed_extras() {
+    check_compose_file
+    require_running
+    echo -e "${YELLOW}» Création des hyperviseurs et owners de test...${NC}"
+    netbox_python <<'PYTHON' | grep -E '^(OWNERS|CLUSTERS)'
+from django.db.models import Q
+from dcim.models import Cable, Device, DeviceRole, DeviceType, Manufacturer, Rack, Site
+from ipam.models import VLAN, Prefix
+from tenancy.models import Tenant
+from users.models import Owner, OwnerGroup, User
+from virtualization.models import Cluster, VirtualMachine
+
+# Hyperviseurs : 2 par cluster, VM réparties sur les hôtes de leur cluster.
+dell, _ = Manufacturer.objects.get_or_create(name="Dell", defaults={"slug": "dell"})
+r650, _ = DeviceType.objects.get_or_create(manufacturer=dell, model="PowerEdge R650", defaults={"slug": "poweredge-r650", "u_height": 1})
+server_role, _ = DeviceRole.objects.get_or_create(name="Server", defaults={"slug": "server", "color": "2196f3"})
+site = Site.objects.get(slug="ncsu-128")
+hosts = 0
+for cluster_name, prefix in (("DO-AMS3", "hv-ams3"), ("DO-FRA1", "hv-fra1")):
+    cluster = Cluster.objects.get(name=cluster_name)
+    servers = []
+    for n in (1, 2):
+        device, _ = Device.objects.get_or_create(
+            name=f"{prefix}-0{n}", site=site,
+            defaults={"device_type": r650, "role": server_role, "status": "active"},
+        )
+        Device.objects.filter(pk=device.pk).update(cluster=cluster)
+        servers.append(device)
+    for i, vm in enumerate(VirtualMachine.objects.filter(cluster=cluster).order_by("pk")):
+        VirtualMachine.objects.filter(pk=vm.pk).update(device=servers[i % 2], site=site)
+        hosts += 1
+print(f"CLUSTERS hyperviseurs={Device.objects.filter(cluster__isnull=False).count()} vm_avec_hote={hosts}")
+
+exploitation, _ = OwnerGroup.objects.get_or_create(name="Exploitation", defaults={"description": "Équipes d'exploitation"})
+securite, _ = OwnerGroup.objects.get_or_create(name="Sécurité")
+
+def owner(name, group=None, description=""):
+    o, _ = Owner.objects.get_or_create(name=name, defaults={"group": group, "description": description})
+    return o
+
+reseau = owner("Équipe réseau", exploitation, "Réseau LAN / WAN")
+systemes = owner("Équipe systèmes", exploitation)
+soc = owner("SOC", securite, "Centre opérationnel de sécurité")
+# Homonyme du tenant « Initech » : partage la même Entité Mercator.
+initech = owner("Initech")
+
+admin = User.objects.filter(is_superuser=True).first()
+if admin:
+    reseau.users.add(admin)
+
+network_roles = Q(role__slug__icontains="switch") | Q(role__slug__icontains="router")
+Device.objects.filter(network_roles).update(owner=reseau)
+Device.objects.filter(role__slug__icontains="server").update(owner=systemes)
+VLAN.objects.update(owner=reseau)
+Prefix.objects.update(owner=reseau)
+Cable.objects.update(owner=reseau)
+Cluster.objects.update(owner=systemes)
+VirtualMachine.objects.update(owner=systemes)
+Site.objects.filter(slug="dm-akron").update(owner=soc)
+Rack.objects.filter(site__slug="dm-akron").update(owner=soc)
+Tenant.objects.filter(slug="dunder-mifflin").update(owner=initech)
+
+print(f"OWNERS groupes={OwnerGroup.objects.count()} owners={Owner.objects.count()} "
+      f"devices={Device.objects.filter(owner__isnull=False).count()} vms={VirtualMachine.objects.filter(owner__isnull=False).count()}")
+PYTHON
+    echo -e "  ${GREEN}✔${NC} Hyperviseurs et owners de test en place"
+}
+
 # Charge le jeu de démonstration officiel (netbox-community/netbox-demo-data)
 # correspondant à la version épinglée. REMPLACE toute la base NetBox.
 cmd_seed() {
@@ -382,6 +464,7 @@ cmd_help() {
     echo -e "  ${GREEN}update${NC}          Retirer l'image épinglée et recréer les conteneurs"
     echo -e "  ${GREEN}token${NC}           Créer (ou afficher) le jeton API lecture seule du connecteur"
     echo -e "  ${GREEN}seed${NC} [--yes]    Charger le jeu de démo netbox-demo-data (remplace la base)"
+    echo -e "  ${GREEN}seed-extras${NC}     Ajouter au jeu de démo hyperviseurs de clusters et owners de test"
     echo ""
     echo "Fichier compose : $COMPOSE_FILE"
 }
@@ -391,6 +474,25 @@ cmd_help() {
 # -----------------------------------------------------------------------------
 
 COMMAND="${1:-help}"
+
+# Verrou exclusif pour les commandes qui modifient le stack : deux opérations
+# simultanées sur le même projet Compose (ex. « update » lancé pendant un
+# « start ») se marchent dessus — l'une supprime le conteneur que l'autre vient
+# de créer (« No such container »). Le verrou porte sur le nom du projet : il
+# vaut aussi pour un autre script qui piloterait le même projet.
+acquire_lock() {
+    local lock_file="${TMPDIR:-/tmp}/docker-compose-${PROJECT_NAME}.lock"
+    exec 9>"$lock_file"
+    if ! flock -n 9; then
+        echo -e "${RED}✘ Une autre opération est en cours sur le stack « ${PROJECT_NAME} » (verrou ${lock_file}).${NC}"
+        echo -e "${RED}  Attendez sa fin, puis relancez la commande.${NC}"
+        exit 1
+    fi
+}
+
+case "$COMMAND" in
+    start|stop|restart|down|update|seed|seed-extras|token) acquire_lock ;;
+esac
 
 case "$COMMAND" in
     start)   cmd_start ;;
@@ -403,6 +505,7 @@ case "$COMMAND" in
     update)  cmd_update ;;
     token)   cmd_token ;;
     seed)    cmd_seed "$@" ;;
+    seed-extras) cmd_seed_extras ;;
     help|--help|-h) cmd_help ;;
     *)
         echo -e "${RED}[ERROR]${NC} Commande inconnue : '$COMMAND'"

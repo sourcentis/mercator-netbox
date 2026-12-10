@@ -1,0 +1,134 @@
+[
+  {
+    "id": 361,
+    "url": "http://localhost:8001/api/virtualization/virtual-machines/361/",
+    "display_url": "http://localhost:8001/virtualization/virtual-machines/361/",
+    "display": "vm1",
+    "name": "vm1",
+    "virtual_machine_type": null,
+    "role": {
+      "id": 7,
+      "url": "http://localhost:8001/api/dcim/device-roles/7/",
+      "display": "Application Server",
+      "name": "Application Server",
+      "slug": "application-server",
+      "description": "",
+      "device_count": 0,
+      "virtualmachine_count": 0,
+      "_depth": 0
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "start_on_boot": {
+      "value": "off",
+      "label": "Off"
+    },
+    "site": null,
+    "cluster": {
+      "id": 9,
+      "url": "http://localhost:8001/api/virtualization/clusters/9/",
+      "display": "DO-AMS3",
+      "name": "DO-AMS3",
+      "description": ""
+    },
+    "device": null,
+    "platform": {
+      "id": 3,
+      "url": "http://localhost:8001/api/dcim/platforms/3/",
+      "display": "Ubuntu Linux 20.04",
+      "name": "Ubuntu Linux 20.04",
+      "slug": "ubuntu-linux-20-04",
+      "description": "",
+      "device_count": 0,
+      "virtualmachine_count": 0,
+      "_depth": 0
+    },
+    "primary_ip": null,
+    "primary_ip4": null,
+    "primary_ip6": null,
+    "vcpus": null,
+    "memory": null,
+    "disk": null,
+    "description": "",
+    "serial": "",
+    "tenant": null,
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "local_context_data": null,
+    "config_template": null,
+    "custom_fields": {},
+    "created": "2021-04-05T00:00:00Z",
+    "last_updated": "2021-04-05T21:15:56.301000Z",
+    "interface_count": 4,
+    "virtual_disk_count": 0
+  },
+  {
+    "id": 362,
+    "url": "http://localhost:8001/api/virtualization/virtual-machines/362/",
+    "display_url": "http://localhost:8001/virtualization/virtual-machines/362/",
+    "display": "vm2",
+    "name": "vm2",
+    "virtual_machine_type": null,
+    "role": {
+      "id": 7,
+      "url": "http://localhost:8001/api/dcim/device-roles/7/",
+      "display": "Application Server",
+      "name": "Application Server",
+      "slug": "application-server",
+      "description": "",
+      "device_count": 0,
+      "virtualmachine_count": 0,
+      "_depth": 0
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "start_on_boot": {
+      "value": "off",
+      "label": "Off"
+    },
+    "site": null,
+    "cluster": {
+      "id": 9,
+      "url": "http://localhost:8001/api/virtualization/clusters/9/",
+      "display": "DO-AMS3",
+      "name": "DO-AMS3",
+      "description": ""
+    },
+    "device": null,
+    "platform": {
+      "id": 3,
+      "url": "http://localhost:8001/api/dcim/platforms/3/",
+      "display": "Ubuntu Linux 20.04",
+      "name": "Ubuntu Linux 20.04",
+      "slug": "ubuntu-linux-20-04",
+      "description": "",
+      "device_count": 0,
+      "virtualmachine_count": 0,
+      "_depth": 0
+    },
+    "primary_ip": null,
+    "primary_ip4": null,
+    "primary_ip6": null,
+    "vcpus": null,
+    "memory": null,
+    "disk": null,
+    "description": "",
+    "serial": "",
+    "tenant": null,
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "local_context_data": null,
+    "config_template": null,
+    "custom_fields": {},
+    "created": "2021-04-05T00:00:00Z",
+    "last_updated": "2021-04-05T21:15:56.309000Z",
+    "interface_count": 4,
+    "virtual_disk_count": 0
+  }
+]

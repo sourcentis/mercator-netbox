@@ -1,0 +1,138 @@
+[
+  {
+    "id": 1,
+    "url": "http://localhost:8001/api/dcim/locations/1/",
+    "display_url": "http://localhost:8001/dcim/locations/1/",
+    "display": "Row 1",
+    "name": "Row 1",
+    "slug": "row-1",
+    "site": {
+      "id": 21,
+      "url": "http://localhost:8001/api/dcim/sites/21/",
+      "display": "MDF",
+      "name": "MDF",
+      "slug": "ncsu-065",
+      "description": "Main Distribution Frame"
+    },
+    "parent": null,
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "tenant": null,
+    "facility": "",
+    "description": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2021-04-02T00:00:00Z",
+    "last_updated": "2021-04-02T16:57:17.398000Z",
+    "rack_count": 8,
+    "device_count": 10,
+    "prefix_count": 0,
+    "owner": null,
+    "comments": "",
+    "_depth": 0
+  },
+  {
+    "id": 2,
+    "url": "http://localhost:8001/api/dcim/locations/2/",
+    "display_url": "http://localhost:8001/dcim/locations/2/",
+    "display": "Row 2",
+    "name": "Row 2",
+    "slug": "row-2",
+    "site": {
+      "id": 21,
+      "url": "http://localhost:8001/api/dcim/sites/21/",
+      "display": "MDF",
+      "name": "MDF",
+      "slug": "ncsu-065",
+      "description": "Main Distribution Frame"
+    },
+    "parent": null,
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "tenant": null,
+    "facility": "",
+    "description": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2021-04-02T00:00:00Z",
+    "last_updated": "2021-04-02T16:57:24.629000Z",
+    "rack_count": 8,
+    "device_count": 1,
+    "prefix_count": 0,
+    "owner": null,
+    "comments": "",
+    "_depth": 0
+  },
+  {
+    "id": 3,
+    "url": "http://localhost:8001/api/dcim/locations/3/",
+    "display_url": "http://localhost:8001/dcim/locations/3/",
+    "display": "Row 3",
+    "name": "Row 3",
+    "slug": "row-3",
+    "site": {
+      "id": 21,
+      "url": "http://localhost:8001/api/dcim/sites/21/",
+      "display": "MDF",
+      "name": "MDF",
+      "slug": "ncsu-065",
+      "description": "Main Distribution Frame"
+    },
+    "parent": null,
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "tenant": null,
+    "facility": "",
+    "description": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2021-04-02T00:00:00Z",
+    "last_updated": "2021-04-02T16:57:31.713000Z",
+    "rack_count": 8,
+    "device_count": 0,
+    "prefix_count": 0,
+    "owner": null,
+    "comments": "",
+    "_depth": 0
+  },
+  {
+    "id": 4,
+    "url": "http://localhost:8001/api/dcim/locations/4/",
+    "display_url": "http://localhost:8001/dcim/locations/4/",
+    "display": "Row 4",
+    "name": "Row 4",
+    "slug": "row-4",
+    "site": {
+      "id": 21,
+      "url": "http://localhost:8001/api/dcim/sites/21/",
+      "display": "MDF",
+      "name": "MDF",
+      "slug": "ncsu-065",
+      "description": "Main Distribution Frame"
+    },
+    "parent": null,
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "tenant": null,
+    "facility": "",
+    "description": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2021-04-02T00:00:00Z",
+    "last_updated": "2021-04-02T16:57:37.732000Z",
+    "rack_count": 0,
+    "device_count": 0,
+    "prefix_count": 0,
+    "owner": null,
+    "comments": "",
+    "_depth": 0
+  }
+]

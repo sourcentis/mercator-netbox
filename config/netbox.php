@@ -62,12 +62,19 @@ return [
 
     // Statuts NetBox acceptés (valeurs : active, planned, staged, offline…) ;
     // vide = tous. Les surcharges par famille remplacent la valeur par défaut.
+    // Filtrés côté connecteur, pas par la requête NetBox : NetBox répond 400 à un
+    // statut inconnu du modèle, or les choix diffèrent (« retired » existe pour un
+    // site, pas pour un rack ; « offline » pour un device, pas pour un site).
     'allowed_statuses' => [
         'default' => $parseList(env('NETBOX_ALLOWED_STATUSES')),
         'devices' => $parseList(env('NETBOX_ALLOWED_STATUSES_DEVICES')),
         'vms' => $parseList(env('NETBOX_ALLOWED_STATUSES_VMS')),
         'prefixes' => $parseList(env('NETBOX_ALLOWED_STATUSES_PREFIXES')),
         'vlans' => $parseList(env('NETBOX_ALLOWED_STATUSES_VLANS')),
+        // Câbles (connected, planned, decommissioning) : pas d'héritage de
+        // NETBOX_ALLOWED_STATUSES, dont les valeurs (active…) n'existent pas pour un
+        // câble et excluraient — donc supprimeraient — tous les liens physiques.
+        'cables' => $parseList(env('NETBOX_ALLOWED_STATUSES_CABLES')),
     ],
 
     // ── Routage des devices par rôle (slug ou nom, insensible à la casse) ─────

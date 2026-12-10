@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "display": "Customers",
+    "name": "Customers",
+    "slug": "customers",
+    "parent": null,
+    "description": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-19T00:00:00Z",
+    "last_updated": "2020-12-19T02:43:53.309000Z",
+    "tenant_count": 11,
+    "owner": null,
+    "comments": "",
+    "_depth": 0
+  }
+]

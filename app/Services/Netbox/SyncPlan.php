@@ -29,13 +29,14 @@ class SyncPlan
     ];
 
     public const ORDER = [
-        'sites',
-        'locations',
-        'racks',
+        // Entités d'abord : owner_id / responsible_id de tous les types suivants.
         'tenant_groups',
         'tenants',
         'owner_groups',
         'owners',
+        'sites',
+        'locations',
+        'racks',
         'networks',
         'vlans',
         'subnetworks',

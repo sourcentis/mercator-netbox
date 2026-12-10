@@ -10,7 +10,6 @@
 ## Table des matières
 
 - [À propos](#à-propos)
-- [État d'avancement](#état-davancement)
 - [Architecture](#architecture)
 - [Prérequis](#prérequis)
 - [Installation](#installation)
@@ -62,25 +61,6 @@ Les objets présents dans Mercator mais absents de NetBox sont traités selon le
 
 ---
 
-## État d'avancement
-
-Le connecteur est développé par incréments, chacun livré avec ses tests :
-
-| Incrément | Contenu | État |
-|---|---|---|
-| a | Squelette, stacks Docker NetBox / Mercator, clients NetBox et Mercator, commande `netbox:sync` (options, ordre, connexions) | ✅ disponible |
-| b | `sites`, `locations`, `racks` | à venir |
-| c | Devices (routage par rôle) | à venir |
-| d | `clusters`, `logical_servers`, `vm_links`, `cluster_links` | à venir |
-| e | `vlans`, `subnetworks` | à venir |
-| f | `physical_links` (câbles) | à venir |
-| g | `tenant_groups`, `tenants`, `owner_groups`, `owners`, `owner_id` / `responsible_id` | à venir |
-| h | `networks` (VRF, opt-in) | à venir |
-
-Tant qu'un type n'est pas disponible, `netbox:sync` l'affiche avec la mention « Type non encore disponible dans cette version du connecteur — ignoré », sans erreur. Ce document décrit le comportement cible.
-
----
-
 ## Architecture
 
 Le connecteur repose sur le patron **Strategy** : chaque type d'objet est géré par un Handler + un Mapper indépendants, orchestrés par un service central.
@@ -88,6 +68,7 @@ Le connecteur repose sur le patron **Strategy** : chaque type d'objet est géré
 ```
 NetboxSyncCommand            — Commande CLI (netbox:sync), options, ordre d'exécution, affichage
 SyncPlan                     — Ordre imposé des types, types opt-in, liens d'un run partiel
+DeviceRoleRouter             — Routage des devices vers les neuf types selon leur rôle
 NetboxSyncService            — Orchestration : récupération, filtres, réconciliation, création /
                                mise à jour, ext_refs, perimeter_id, dry-run, orphelins, statistiques
   ├── SyncHandler             — Interface de chaque type : source NetBox, endpoint Mercator,
@@ -95,20 +76,21 @@ NetboxSyncService            — Orchestration : récupération, filtres, récon
   │   ├── SiteSyncHandler               dcim/sites                      → sites
   │   ├── LocationSyncHandler           dcim/locations                  → buildings
   │   ├── RackSyncHandler               dcim/racks                      → bays
-  │   ├── TenantGroupSyncHandler        tenancy/tenant-groups           → entities ({NETBOX-TENANTGROUP})
-  │   ├── TenantSyncHandler             tenancy/tenants                 → entities ({NETBOX-TENANT})
-  │   ├── OwnerGroupSyncHandler         users/owner-groups              → entities ({NETBOX-OWNERGROUP})
-  │   ├── OwnerSyncHandler              users/owners                    → entities ({NETBOX-OWNER})
+  │   ├── Entities/TenantGroupSyncHandler  tenancy/tenant-groups        → entities ({NETBOX-TENANTGROUP})
+  │   ├── Entities/TenantSyncHandler    tenancy/tenants                 → entities ({NETBOX-TENANT})
+  │   ├── Entities/OwnerGroupSyncHandler   users/owner-groups           → entities ({NETBOX-OWNERGROUP})
+  │   ├── Entities/OwnerSyncHandler     users/owners                    → entities ({NETBOX-OWNER})
   │   ├── VrfSyncHandler                ipam/vrfs                       → networks (opt-in)
   │   ├── VlanSyncHandler               ipam/vlans                      → vlans
   │   ├── PrefixSyncHandler             ipam/prefixes                   → subnetworks
-  │   ├── Device…SyncHandler (×9)       dcim/devices (routage par rôle) → physical-switches, physical-routers,
+  │   ├── Devices/…SyncHandler (×9)     dcim/devices (routage par rôle) → physical-switches, physical-routers,
   │   │                                                                   physical-security-devices, physical-servers,
   │   │                                                                   storage-devices, wifi-terminals,
   │   │                                                                   peripherals, phones, workstations
   │   ├── ClusterSyncHandler            virtualization/clusters         → clusters
   │   └── VirtualMachineSyncHandler     virtualization/virtual-machines → logical-servers
   └── Mapper                  — Transformation champ à champ NetBox → Mercator (pure, sans I/O)
+PrefixTree                   — Préfixe parent de chaque préfixe (même VRF, recherche linéaire)
 Links/
   ├── VmLinkSyncService       — VM ↔ serveur physique hôte et cluster
   ├── ClusterLinkSyncService  — cluster ↔ serveurs physiques membres
@@ -120,6 +102,20 @@ MercatorClient               — Client HTTP Mercator (API REST, Bearer token) �
 **Clé de réconciliation** : chaque objet Mercator issu de NetBox porte, dans son champ `ext_refs`, le tag `{NETBOX}<id>`, où `<id>` est l'identifiant interne NetBox de l'objet source. `ext_refs` est multivalué, séparé par `|` (ex. `{GLPI}42|{NETBOX}17`) : les références des autres sources sont **toujours préservées**. La correspondance se fait d'abord par tag, puis, pour les objets pas encore tagués (premier run, objet créé à la main), par nom (`strtolower(trim(name))`) ; le tag est alors posé. Un renommage côté NetBox continue donc de cibler le même enregistrement Mercator. `ext_refs` est calculé de façon centralisée par `NetboxSyncService`, jamais par les Mappers.
 
 **Tags distincts sur un endpoint partagé** : les identifiants NetBox sont uniques **par modèle** (un site 3 et un device 3 coexistent). Chaque endpoint Mercator n'est alimenté que par un modèle NetBox et le tag `{NETBOX}` suffit, sauf pour les Entités, alimentées par quatre modèles : chacun a son tag (`{NETBOX-TENANTGROUP}`, `{NETBOX-TENANT}`, `{NETBOX-OWNERGROUP}`, `{NETBOX-OWNER}`). La réconciliation et le nettoyage d'un handler ignorent les objets tagués par un autre.
+
+**Contrats optionnels d'un handler** (`app/Services/Netbox/Contracts/`) : le service central adapte son traitement selon les interfaces qu'implémente le handler.
+
+| Contrat | Effet |
+|---|---|
+| `SupportsCustomExtRefsTag` | tag `ext_refs` propre au handler (Entités) |
+| `DisambiguatesHomonymNames` | homonymes NetBox suffixés par `homonymLabels()`, calculés sur toute la population NetBox |
+| `RestrictsNameFallback` | repli par nom limité (ex. même site pour les locations) |
+| `SupportsBayResolution`, `SupportsVlanResolution`, `SupportsNetworkResolution` | charge l'index des baies, VLAN ou réseaux Mercator pour le mapper |
+| `PreparesContext` | données calculées sur l'ensemble du type avant le mapping (parents des préfixes) |
+| `YieldsSharedRecords` | sur un objet partagé avec un modèle prioritaire, n'ajoute que son tag |
+| `ReportsOrphans` | objets jamais supprimés ni renommés : orphelins seulement signalés |
+
+`owner_id` / `responsible_id` sont ajoutés par le service à tous les endpoints sauf `entities` (`Concerns\AppliesOwnership`), `ext_refs` et `perimeter_id` à tous.
 
 **Traçabilité** : l'identifiant NetBox n'est jamais inscrit dans `description` ; il est uniquement porté par `ext_refs`.
 
@@ -193,11 +189,12 @@ Copiez `.env.sample` vers `.env` et renseignez les valeurs. Toute la configurati
 | `NETBOX_TIMEOUT` | `30` | Délai maximal d'une requête NetBox (secondes) | `60` |
 | `NETBOX_PAGE_SIZE` | `1000` | Taille de page demandée (bornée par `MAX_PAGE_SIZE` côté NetBox) | `500` |
 | `NETBOX_RETRIES` | `3` | Nouvelles tentatives sur 429, 5xx et erreur réseau (backoff exponentiel, `Retry-After` respecté, 30 s max) | `5` |
-| `NETBOX_ALLOWED_STATUSES` | _(vide)_ | Statuts NetBox acceptés, séparés par des virgules ; vide = tous | `active,planned` |
+| `NETBOX_ALLOWED_STATUSES` | _(vide)_ | Statuts NetBox acceptés, séparés par des virgules ; vide = tous. Filtrés par le connecteur (une valeur inconnue d’un modèle n’exclut que ses objets, sans erreur NetBox) | `active,planned` |
 | `NETBOX_ALLOWED_STATUSES_DEVICES` | _(vide)_ | Surcharge pour les devices | `active` |
 | `NETBOX_ALLOWED_STATUSES_VMS` | _(vide)_ | Surcharge pour les machines virtuelles | `active` |
 | `NETBOX_ALLOWED_STATUSES_PREFIXES` | _(vide)_ | Surcharge pour les préfixes | `active,reserved` |
 | `NETBOX_ALLOWED_STATUSES_VLANS` | _(vide)_ | Surcharge pour les VLAN | `active` |
+| `NETBOX_ALLOWED_STATUSES_CABLES` | _(vide : tous)_ | Statuts des câbles synchronisés ; **n'hérite pas** de `NETBOX_ALLOWED_STATUSES` | `connected` |
 | `NETBOX_SITES` | _(vide)_ | Slugs des sites à synchroniser ; vide = tous. `--site` est prioritaire | `paris,lyon` |
 | `NETBOX_TENANTS` | _(vide)_ | Slugs des tenants à synchroniser ; vide = tous. `--tenant` est prioritaire | `dsi` |
 | `NETBOX_TAGS` | _(vide)_ | Ne synchroniser que les objets portant l'un de ces tags ; vide = tous | `cartographie` |
@@ -372,11 +369,11 @@ Lance la synchronisation de tous les types dans l'ordre imposé (voir ci-dessous
 Chaque type résout ses références sur des objets Mercator synchronisés par les types précédents. L'ordre est **imposé**, quel que soit l'ordre des `--type` :
 
 ```
- 1. sites
- 2. locations                     → buildings, par profondeur croissante (parents avant enfants)
- 3. racks                         → bays (bay_id des devices)
- 4. tenant_groups, tenants,       → Entités Mercator (owner_id / responsible_id des types suivants)
+ 1. tenant_groups, tenants,       → Entités Mercator (owner_id / responsible_id de tous les types suivants)
     owner_groups, owners
+ 2. sites
+ 3. locations                     → buildings, par profondeur croissante (parents avant enfants)
+ 4. racks                         → bays (bay_id des devices)
  5. networks (opt-in)             → VRF (network_id des préfixes)
  6. vlans                         → vlan_id des préfixes
  7. subnetworks                   → préfixes, parents avant enfants
@@ -509,11 +506,13 @@ LOG_LEVEL=debug php application netbox:sync --dry-run --type=physical_switches
 
 Mercator limite le nom d'un objet à **64 caractères** et l'exige **unique par périmètre** sur chaque endpoint, alors que NetBox autorise des homonymes : noms de locations uniques par site seulement, de racks par location, de devices par site et tenant, de VLAN par groupe, de VM par cluster.
 
-- **Homonymes** : deux objets NetBox distincts de même nom gardent chacun leur enregistrement Mercator. **Tous** les homonymes d'un groupe sont suffixés par le slug de leur site — `Floor 1 (paris)`, `Floor 1 (lyon)` —, puis en dernier recours par l'identifiant NetBox (`Floor 1 (#12)`). Le suffixe ne dépend pas de l'ordre de traitement et disparaît dès que le nom redevient unique dans NetBox.
+- **Homonymes** : deux objets NetBox distincts de même nom gardent chacun leur enregistrement Mercator. **Tous** les homonymes d'un groupe sont suffixés par le slug de leur site — `Comms closet (dm-akron)`, `Comms closet (dm-albany)` —, à défaut par « site / location parente » — `Baie A (paris / Salle 1)` —, et en dernier recours par l'identifiant NetBox (`Baie A (#12)`). Le suffixe ne dépend pas de l'ordre de traitement ni des filtres de périmètre (les homonymes sont recherchés dans tout NetBox), et disparaît dès que le nom redevient unique dans NetBox.
 - **Longueur** : un nom (suffixe compris) trop long est tronqué à 64 caractères, avec un warning.
-- **Device sans nom** : NetBox autorise un device sans nom ; il prend son `display`, à défaut `<type de device> #<id>` (warning).
+- **Device sans nom** : NetBox autorise un device sans nom ; il prend son `display` NetBox — `Panduit 48-Port Patch Panel (74)`, `r105-torsw:1` pour un membre de virtual chassis —, à défaut `<modèle> #<id>`.
 - **VLAN au nom trop court** : un nom de moins de 3 caractères (ex. `10`) est complété par son numéro : `10 (vid 10)`.
-- **Doublons dans un même run** : un objet tout juste créé est immédiatement indexé, si bien qu'un second objet du même nom est réconcilié dessus au lieu de provoquer une erreur HTTP 422 `name has already been taken`.
+- **Réconciliation** : un objet NetBox est retrouvé dans Mercator par son tag `{NETBOX}<id>`, puis, à défaut, par son nom (insensible à la casse) parmi les seuls objets Mercator **sans tag NetBox** de ce type (créés à la main ou par une autre source, dont les références sont conservées : `{GLPI}12|{NETBOX}24`). Un objet tagué d'un autre identifiant NetBox n'est jamais repris par son nom.
+- **Nom déjà pris** : si le nom voulu est porté par un autre objet Mercator du périmètre (cas transitoire : deux objets NetBox qui échangent leurs noms, objet manuel d'un autre site…), l'objet est suffixé par son identifiant NetBox (`Paris (#7)`) au lieu de provoquer une erreur HTTP 422 `name has already been taken`, avec un warning ; le suffixe disparaît au run suivant si le nom s'est libéré.
+- **Objets inchangés** : un objet Mercator dont tous les champs sont déjà à jour n'est pas réécrit (compteur « inchangés »). Les valeurs sont comparées par leur texte : Mercator reformate la description à l'enregistrement (HTMLPurifier l'enveloppe dans `<p>…</p>`), ce qui ne compte pas comme une modification.
 
 ### Entités propriétaire et responsable
 
@@ -526,16 +525,32 @@ Les tenants, owners et leurs groupes NetBox deviennent des **Entités Mercator**
 | Owner group | `Groupe d'owners NetBox` | `{NETBOX-OWNERGROUP}<id>` |
 | Owner | `Owner NetBox` | `{NETBOX-OWNER}<id>` |
 
-Les groupes sont synchronisés avant leurs membres (et par profondeur), et `parent_entity_id` reflète la hiérarchie NetBox. Un tenant et un owner homonymes sont réconciliés sur la **même** Entité (les noms d'Entités sont uniques par périmètre), qui cumule leurs deux tags. Une Entité n'est **jamais supprimée** par le connecteur : elle peut être référencée par d'autres objets ; une Entité dont la source a disparu de NetBox est seulement signalée en warning.
+Les groupes sont synchronisés avant leurs membres (groupes de tenants par profondeur), et `parent_entity_id` reflète la hiérarchie NetBox : groupe parent d'un groupe de tenants, groupe d'un tenant ou d'un owner.
 
-Sur tous les objets d'infrastructure (sites, bâtiments, baies, devices, liens physiques, clusters, serveurs logiques, sous-réseaux, VLAN, réseaux) :
+| NetBox | Entité Mercator |
+|---|---|
+| `name` | `name` |
+| — | `type` (tableau ci-dessus) |
+| `parent` (groupe de tenants), `group` (tenant, owner) | `parent_entity_id` |
+| `description`, `comments`, `owner` (d'un tenant ou d'un groupe : une Entité n'a pas de `owner_id`), `users` / `user_groups` (membres d'un owner), tags, custom fields | `description` |
+
+- **Homonymes entre modèles** : les noms d'Entités sont uniques par périmètre. Un tenant et un owner homonymes (`Initech` dans le jeu de test) sont réconciliés sur la **même** Entité, qui cumule les deux tags (`{NETBOX-TENANT}1|{NETBOX-OWNER}4`). Le modèle prioritaire — groupe de tenants, puis tenant, groupe d'owners, owner — en garde le type, la description et le parent ; l'autre n'ajoute que son tag. Les tags gardent leur place dans `ext_refs` : l'Entité n'est pas réécrite d'un run à l'autre.
+- Une Entité existante (créée à la main ou par mercator-glpi) de même nom est reprise et cumule les références : `{GLPI-Entity}3|{NETBOX-TENANT}1`.
+- Une Entité n'est **jamais supprimée ni renommée** `[OLD]`, quel que soit `NETBOX_ORPHANS` : elle peut être référencée par d'autres objets. Une Entité taguée dont la source a disparu de NetBox est signalée en warning.
+- `--tenant` filtre les tenants (par slug) ; groupes, owners et groupes d'owners sont toujours tous synchronisés.
+
+Sur tous les objets d'infrastructure (sites, bâtiments, baies, devices, liens physiques, clusters, serveurs logiques, sous-réseaux, VLAN) :
 
 | NetBox | Mercator |
 |---|---|
 | `tenant` | `owner_id` ← Entité `{NETBOX-TENANT}<id>` |
 | `owner` (NetBox ≥ 4.5) | `responsible_id` ← Entité `{NETBOX-OWNER}<id>` |
 
-La résolution se fait **par tag uniquement**. Un objet sans tenant ou sans owner envoie `null`, si bien qu'un retrait côté NetBox est reflété. Les membres d'un owner (utilisateurs et groupes NetBox) sont listés dans la description de l'Entité ; les utilisateurs ne sont pas synchronisés.
+- Résolution **par tag uniquement**. Un objet NetBox sans tenant ou sans owner envoie `null` : un retrait côté NetBox est reflété.
+- Un tenant ou un owner dont l'Entité est absente de Mercator (type non synchronisé, filtré) **n'envoie rien** : la valeur Mercator est conservée, et un warning est émis une fois par tenant / owner : `[sites] tenant NetBox « Initech » (#1) sans Entité Mercator — owner_id laissé inchangé (synchronisez d'abord le type tenants)`.
+- Sur NetBox < 4.5 (pas de champ `owner`), `responsible_id` n'est jamais envoyé.
+- Tenant et owner ne figurent plus dans `description`, sauf sur un Mercator qui ne gère pas ces champs (voir [Compatibilité Mercator](#compatibilité-mercator)).
+- En dry-run, `physical_links` ne voit que les Entités déjà présentes dans Mercator (comme pour les devices) : une Entité « créée » par la simulation y est signalée absente.
 
 ### Détail des champs par type
 
@@ -557,7 +572,7 @@ Champs communs à tous les types :
 |---|---|
 | `name` | `name` |
 | `description`, `comments` | `description` |
-| `region`, `group`, `facility`, `physical_address`, `time_zone`, `latitude` / `longitude`, `status`, `asns` | `description` |
+| `region`, `group`, `facility`, `physical_address`, `shipping_address`, `time_zone`, `latitude` / `longitude`, `status`, `asns`, `tags`, custom fields | `description` |
 
 #### Bâtiments (`dcim/locations` → `buildings`)
 
@@ -579,79 +594,109 @@ Les noms de locations n'étant uniques que par site, la résolution se fait par 
 | `name` | `name` |
 | `site` | `site_id` |
 | `location` | `building_id` |
-| `role`, à défaut `rack_type`, à défaut `form_factor` | `type` |
-| `u_height`, `serial`, `asset_tag`, `facility_id`, `status` | `description` |
+| `role`, à défaut `rack_type` (modèle), à défaut `form_factor` (ex. `Wall-mounted cabinet`) | `type` |
+| `status`, `form_factor`, `width`, `u_height`, `serial`, `asset_tag`, `facility_id`, `tags`, custom fields… | `description` |
+
+Les noms de racks ne sont uniques que par location : le jeu de démonstration NetBox compte 13 racks `Comms closet`, synchronisés en `Comms closet (dm-akron)`, `Comms closet (dm-albany)`… Comme pour les bâtiments, le repli par nom est restreint au même site.
 
 #### Devices (`dcim/devices` → endpoint selon le rôle)
 
 | NetBox | Mercator | Endpoints |
 |---|---|---|
-| `name` | `name` | tous |
-| `device_type.model` | `type` | tous |
+| `name`, à défaut `display` | `name` | tous |
+| `role.name` (ex. `Access Switch`) | `type` | tous |
 | `device_type.manufacturer.name` | `manufacturer` | switches, routeurs, sécurité, serveurs, stockage, téléphones, postes de travail |
 | `device_type.model` | `model` | switches, routeurs, sécurité, serveurs, stockage, téléphones, postes de travail |
 | `device_type.manufacturer.name` | `vendor` | wifi-terminals, peripherals |
 | `device_type.model` | `product` | wifi-terminals, peripherals |
 | `serial` | `serial_number` | tous |
 | `site` | `site_id` | tous |
-| `location` | `building_id` | tous |
+| `location` | `building_id` (même site) | tous |
 | `rack` | `bay_id` (tag `{NETBOX}<rack.id>`) | switches, routeurs, sécurité, serveurs, stockage, peripherals |
-| `primary_ip4`, à défaut `primary_ip6` (sans masque) | `address_ip` | sécurité, serveurs, stockage, wifi, peripherals, téléphones, postes de travail |
+| `primary_ip4`, `primary_ip6` (sans longueur de préfixe, ex. `10.1.2.3, 2001:db8::1`) | `address_ip` | sécurité, serveurs, stockage, wifi, peripherals, téléphones, postes de travail |
 | `platform.name` | `operating_system` | physical-servers, workstations |
-| `status == active` | `status` | workstations |
-| `position`, `face`, `asset_tag`, `status`, `airflow`, `cluster`, `virtual_chassis`, `oob_ip` | `description` | tous |
+| `status`, `position`, `face`, `asset_tag`, `airflow`, `cluster`, `virtual_chassis`, `oob_ip`, tags, custom fields… et les champs ci-dessus sans équivalent sur l'endpoint (`rack`, `platform`, IP primaires) | `description` | tous |
 
-Seuls les champs acceptés par l'endpoint cible sont envoyés.
+Seuls les champs acceptés par l'endpoint cible sont envoyés. La collection `dcim/devices` est lue **une seule fois** pour les neuf types (de même que les sites, bâtiments et baies Mercator servant à résoudre les références).
+
+Les noms de devices ne sont uniques que par site et tenant : les homonymes d'un même endpoint sont suffixés par le slug du site (`PP:MDF (ncsu-128)`), puis par « site / tenant » (`sw1 (paris / acme)`). Un device déjà présent dans Mercator sous le même nom (créé à la main ou inventorié par mercator-glpi) est repris et cumule les références : `{GLPI}42|{NETBOX}7`.
 
 #### Clusters (`virtualization/clusters` → `clusters`)
 
 | NetBox | Mercator |
 |---|---|
 | `name` | `name` |
-| `type.name` | `type` |
-| `group`, `scope`, `status` | `description` |
+| `type.name` (ex. `VMware vSphere`, `Google Cloud`) | `type` |
+| `group`, `scope` (site, région…), `status`, ressources allouées, tags, custom fields | `description` |
+| devices membres, VM | liens, voir [Liens](#liens) |
+
+Les noms de clusters ne sont uniques que par groupe et portée : homonymes suffixés par le groupe, puis par la portée.
 
 #### Machines virtuelles (`virtualization/virtual-machines` → `logical-servers`)
 
 | NetBox | Mercator |
 |---|---|
 | `name` | `name` |
+| `role.name` | `type` |
 | `platform.name` | `operating_system` |
-| `vcpus` | `cpu` |
-| `memory` (Mo) | `memory` |
-| `disk` (Go) | `disk` |
-| `primary_ip4`, à défaut `primary_ip6` (sans masque) | `address_ip` |
+| `vcpus` (ex. `4`, `0.5`) | `cpu` |
+| `memory` (Mo) | `memory` (Go, 1 Go = 1024 Mo, ex. `8`, `1.5`) |
+| `disk` (Mo) | `disk` (Go entiers, 1 Go = 1000 Mo comme l'affichage NetBox) |
+| `primary_ip4`, `primary_ip6` (sans longueur de préfixe) | `address_ip` |
 | `status == active` | `active` |
-| `role`, `serial`, `site` | `description` |
-| `cluster`, `device` | liens, voir [`vm_links`](#liens) |
+| `status`, `site`, `cluster`, `device`, `serial`, `start_on_boot`, tags, custom fields… | `description` |
+| `cluster`, `device` | liens, voir [Liens](#liens) |
+
+Les noms de VM ne sont uniques que par cluster et tenant : homonymes suffixés par le cluster (à défaut le site), puis « cluster / tenant ».
 
 #### VLAN (`ipam/vlans` → `vlans`)
 
 | NetBox | Mercator |
 |---|---|
-| `name` | `name` |
-| `vid` | `vlan_id` |
-| `description`, `group`, `site`, `status`, `role` | `description` |
+| `name` (complété par le numéro s'il fait moins de 3 caractères : `10 (vid 10)`) | `name` |
+| `vid` | `vlan_id` (numéro 802.1Q) |
+| `role.name` | `type` |
+| `description`, `site`, `group`, `status`, QinQ, tags, custom fields | `description` |
 
-Les noms de VLAN NetBox n'étant pas uniques, la réconciliation se fait **par tag uniquement** (pas de repli par nom).
+Les noms de VLAN se répètent d'un site à l'autre (19 VLAN `Data` dans le jeu de démonstration) : les homonymes sont suffixés par le slug du site (à défaut le groupe de VLAN), puis par le groupe, puis par le numéro — `Data (dm-akron)`, `Data (dm-albany)`. Le repli par nom ne peut donc reprendre qu'un VLAN Mercator portant un nom unique dans NetBox (ou déjà suffixé).
+
+Le connecteur n'envoie jamais la liste `subnetworks` d'un VLAN : l'API Mercator réaffecterait alors tous les sous-réseaux du VLAN. Le lien est porté par le `vlan_id` de chaque sous-réseau.
 
 #### Sous-réseaux (`ipam/prefixes` → `subnetworks`)
 
 | NetBox | Mercator |
 |---|---|
-| `prefix` | `address` et `name` |
-| `description` | `description` |
-| `vlan` | `vlan_id` (tag `{NETBOX}<vlan.id>`) |
-| `vrf` | `network_id` (si `networks` est synchronisé) |
-| plus long préfixe englobant dans le même VRF | `subnetwork_id` (parent) |
-| `is_pool`, `mark_utilized`, `status`, `role`, `scope` | `description` |
+| `prefix` | `name` et `address` |
+| `role.name` | `type` |
+| `vlan` | `vlan_id` (VLAN tagué `{NETBOX}<vlan.id>`) |
+| plus long préfixe englobant, dans le même VRF | `subnetwork_id` (parent) |
+| `vrf` | `network_id` (réseau tagué `{NETBOX}<vrf.id>`, voir ci-dessous) |
+| `description`, `status`, `scope`, `is_pool`, `mark_utilized`, tags, custom fields | `description` |
+
+Les préfixes sont traités par profondeur croissante : un parent est créé avant ses enfants, y compris en dry-run. Le parent est calculé par le connecteur (l'API NetBox ne le fournit pas) sur l'ensemble des préfixes retenus, filtres de périmètre exclus : un préfixe synchronisé avec `--site` est rattaché à son parent hors filtre s'il existe déjà dans Mercator. Un même préfixe présent dans plusieurs VRF est suffixé par le nom du VRF (`10.0.0.0/24 (Global)`, `10.0.0.0/24 (VRF-A)`).
+
+Passerelle par défaut, zone, DMZ et wifi n'ont pas d'équivalent NetBox : ils ne sont pas envoyés et restent saisissables dans Mercator.
 
 #### Réseaux (`ipam/vrfs` → `networks`, opt-in)
 
 | NetBox | Mercator |
 |---|---|
 | `name` | `name` |
-| `description`, `rd` | `description` |
+| — | `type` (`VRF`) |
+| `description`, `comments`, `rd`, `import_targets` / `export_targets`, `enforce_unique`, tags, custom fields | `description` |
+
+- Type **opt-in** : `--type=networks` ou `NETBOX_SYNC_NETWORKS=true`. Les VRF ne sont rattachés à aucun site : `--site` ne les filtre pas ; `--tenant` et `NETBOX_TAGS` oui.
+- Noms de VRF non uniques dans NetBox : homonymes suffixés par le route distinguisher (`Clients (65000:1)`), puis par le tenant.
+- La liste `subnetworks` d'un réseau n'est jamais envoyée (l'API Mercator réaffecterait tous les sous-réseaux) ; protocole et besoins de sécurité (DICT) restent saisis dans Mercator.
+
+**`network_id` des sous-réseaux** : les réseaux sont « gérés » par le connecteur dès qu'au moins un réseau Mercator est tagué `{NETBOX}` ou que `NETBOX_SYNC_NETWORKS=true`.
+
+| Cas | `network_id` envoyé | VRF dans `description` |
+|---|---|---|
+| Réseaux non gérés | jamais (valeur Mercator conservée) | oui |
+| Préfixe dans un VRF synchronisé | réseau du VRF | non |
+| Préfixe global (sans VRF) | `null` | — |
+| VRF absent de Mercator (filtré…) | rien (valeur conservée), warning une fois | oui |
 
 #### Liens physiques (`dcim/cables` → `physical-links`)
 
@@ -660,23 +705,34 @@ Les noms de VLAN NetBox n'étant pas uniques, la réconciliation se fait **par t
 | terminaison A / B : nom du port | `src_port` / `dest_port` |
 | terminaison A / B : device | `<type>_src_id` / `<type>_dest_id` selon l'endpoint où le device est routé (`physical_switch_src_id`, `physical_server_dest_id`, `peripheral_src_id`…), résolu par tag `{NETBOX}<device.id>` |
 | `type` | `type` (`cat6`, `smf`…) |
-| `color` | `color` (`#rrggbb`) |
-| `label`, `description`, `length` / `length_unit`, `status` | `description` |
+| `color` (`ff5722`) | `color` (`#ff5722`) |
+| `label`, `description`, `comments`, `length` / `length_unit`, `status`, tags, custom fields | `description` |
 
-- Terminaisons prises en compte : interfaces, front ports, rear ports (les patch-panels sont des devices à router, par défaut vers `peripherals`), ports console et ports de serveur de console. Les câbles d'alimentation sont ignorés sauf `NETBOX_SYNC_POWER_CABLES=true` ; les terminaisons de circuit sont ignorées et comptées dans les logs.
+- Le connecteur possède les liens tagués `{NETBOX}` : les 24 champs d'extrémité sont envoyés, à `null` sauf les deux extrémités résolues. Un device qui change de type (routé d'abord vers `physical-routers`, puis vers `physical-switches`) ne laisse donc pas d'ancienne extrémité en place.
+- Terminaisons prises en compte : interfaces, front ports, rear ports (les patch-panels sont des devices à router, par défaut vers `peripherals`), ports console et ports de serveur de console. Câbles ignorés, comptés et résumés en fin de type (log info, détail en debug) :
+  - extrémité sur un **circuit** (32 câbles dans le jeu de démonstration) ;
+  - **câbles d'alimentation** (power port ↔ power outlet), sauf `NETBOX_SYNC_POWER_CABLES=true` ; les câbles vers une arrivée électrique (power feed) restent ignorés : elle n'a pas d'équivalent Mercator ;
+  - extrémité sur un **device absent de Mercator** (rôle non routé, filtré, ou — en dry-run — pas encore créé).
 - **Câbles à terminaisons multiples** (breakout) : si les deux côtés ont le même nombre de terminaisons, elles sont appariées dans l'ordre et chaque paire devient un lien ; la paire n°1 porte `{NETBOX}<cable.id>`, les suivantes `{NETBOX-CABLE-<n>}<cable.id>`. Sinon, le câble est ignoré avec un warning.
-- Un câble dont une extrémité appartient à un device non synchronisé (rôle non routé, filtré) est ignoré (log debug).
-- Les liens physiques Mercator **n'ont pas de nom** : réconciliation **par tag uniquement**. Un lien tagué `{NETBOX}` absent de NetBox est supprimé ; un lien non tagué n'est jamais touché (pas de `[OLD]`).
+- Statuts : `NETBOX_ALLOWED_STATUSES_CABLES` (`connected`, `planned`, `decommissioning`). Contrairement aux autres familles, elle **n'hérite pas** de `NETBOX_ALLOWED_STATUSES`, dont les valeurs (`active`…) n'existent pas pour un câble : l'hériter exclurait, donc supprimerait, tous les liens.
+- Les liens physiques Mercator **n'ont pas de nom** : réconciliation **par tag uniquement**. Un lien tagué dont le câble n'existe plus ou n'est plus synchronisable est orphelin (`delete` : supprimé ; `old` : description préfixée de `[OLD]` ; `keep` : conservé). Avec `--site` / `--tenant`, les liens des câbles hors filtre sont conservés. Un lien non tagué n'est jamais touché.
 
 ### Liens
 
-| Étape | Effet |
+| Étape | Relation Mercator mise à jour |
 |---|---|
 | `vm_links` | pour chaque serveur logique tagué `{NETBOX}` : `physical_servers` ← device hôte de la VM (s'il est routé vers `physical-servers`), `clusters` ← cluster de la VM |
-| `cluster_links` | pour chaque cluster tagué : `physical_servers` ← devices dont le champ `cluster` pointe sur ce cluster |
+| `cluster_links` | pour chaque serveur physique tagué `{NETBOX}` : `clusters` ← cluster NetBox du device (hôte de virtualisation). La relation est écrite côté serveur : la fiche d'un cluster Mercator n'expose pas ses serveurs |
 | `physical_links` | câbles, voir ci-dessus |
 
-Les listes sont envoyées **complètes** (Mercator remplace la relation) : un lien retiré dans NetBox disparaît de Mercator. Les objets Mercator non tagués ne sont jamais modifiés, et une cible absente de Mercator est ignorée avec un warning, jamais une erreur fatale.
+L'API Mercator remplace une relation en bloc dès qu'elle est envoyée. Pour ne pas écraser les liens des autres sources, le connecteur lit d'abord la fiche de l'objet (`GET <endpoint>/<id>`, qui expose ses relations) et **ne possède que les liens vers des objets tagués `{NETBOX}`** :
+
+- les liens vers des objets `{NETBOX}` sont remplacés par l'état NetBox : une VM migrée d'hôte ou retirée de son cluster dans NetBox l'est aussi dans Mercator ;
+- les liens vers des objets créés à la main ou par une autre source (`{GLPI}…`) sont **conservés** ;
+- l'objet n'est réécrit que si une relation change (compteur « inchangés ») ;
+- les objets Mercator non tagués, et ceux dont la source est hors des filtres de périmètre, ne sont jamais modifiés ; une cible absente de Mercator (hôte non routé vers `physical_servers`, cluster non synchronisé) est ignorée, avec un log debug.
+
+La lecture des fiches coûte une requête par objet (180 serveurs logiques ≈ 18 s sur la stack de développement) ; elle ne concerne que les objets tagués `{NETBOX}`.
 
 ---
 
@@ -686,11 +742,15 @@ Les listes sont envoyées **complètes** (Mercator remplace la relation) : un li
 
 `NETBOX_SITES` / `--site`, `NETBOX_TENANTS` / `--tenant` et `NETBOX_TAGS` restreignent les objets lus dans NetBox. Ils sont transmis à l'API NetBox (`?site=…`, `?tenant=…`, `?tag=…`) et appliqués en cascade : avec `--site=paris`, seuls les bâtiments, baies, devices, préfixes… du site `paris` sont synchronisés.
 
-Un objet **exclu par un filtre de périmètre n'est jamais supprimé** de Mercator : il n'est simplement pas mis à jour pendant ce run. Seuls les objets réellement absents de NetBox sont candidats au nettoyage.
+Un objet **exclu par un filtre de périmètre n'est jamais supprimé** de Mercator : il n'est simplement pas mis à jour pendant ce run. Pour le savoir, le connecteur relit chaque type sans les filtres de périmètre, avec une requête légère (`?fields=id,name,status,role,site…`). Seuls les objets réellement absents de NetBox (ou exclus par statut / rôle) sont candidats au nettoyage.
+
+Pour les sites, `--site` filtre sur le slug (`?slug=…`) ; pour les autres types, sur le site de rattachement (`?site=…`). Un slug de site, de tenant ou de tag inconnu de NetBox est refusé par l'API (HTTP 400) : le type est alors en erreur, avec le message de NetBox (`site : Select a valid choice. xxx is not one of the available choices.`), sans rien nettoyer.
 
 ### Par statut
 
 `NETBOX_ALLOWED_STATUSES` (et ses surcharges `_DEVICES`, `_VMS`, `_PREFIXES`, `_VLANS`) ne retient que les objets dont le statut NetBox figure dans la liste (`active`, `planned`, `staged`, `offline`, `decommissioning`…). Contrairement aux filtres de périmètre, un objet **exclu par son statut est traité comme orphelin** : un device passé en `decommissioning` dans NetBox disparaît de Mercator (ou est marqué `[OLD]`, selon `NETBOX_ORPHANS`).
+
+Le statut est filtré par le connecteur et non par l'API : les choix de statut diffèrent selon le modèle NetBox (`retired` existe pour un site mais pas pour un rack, `offline` pour un device mais pas pour un site), et NetBox refuse une requête portant un statut inconnu du modèle (HTTP 400). Une même valeur de `NETBOX_ALLOWED_STATUSES` peut donc couvrir sites, locations et racks sans erreur.
 
 ### Routage des devices par rôle
 
@@ -703,7 +763,8 @@ NETBOX_DEVICE_ROLES_PERIPHERALS=pdu,console-server,patch-panel
 ```
 
 - Un rôle ne peut être routé que vers **un seul** type : sinon le connecteur s'arrête avec une erreur de configuration explicite.
-- Les devices dont le rôle n'est routé nulle part sont **ignorés** et comptés dans les logs (`N device(s) sans routage`).
+- Les devices dont le rôle n'est routé nulle part sont **ignorés** et comptés une fois par run dans les logs (`[devices] 9 device(s) sans routage, ignoré(s) — rôles : application-server (1), tor-switch (8)`).
+- Un type sans aucun rôle routé (`NETBOX_DEVICE_ROLES_WORKSTATIONS` vide par défaut) n'est **pas synchronisé** : ses objets Mercator (postes de travail gérés à la main ou par GLPI) ne sont ni modifiés ni marqués `[OLD]`.
 - Un device dont le rôle change de type (ex. `server` → `switch`) est créé sur le nouvel endpoint et retiré de l'ancien.
 - Les patch-panels doivent être routés pour que les câbles qui y passent soient synchronisés.
 
@@ -716,6 +777,7 @@ Pour les types qui le prennent en charge, un objet Mercator non réconcilié pen
 | Tagué `{NETBOX}`, source disparue de NetBox ou exclue par statut / rôle | supprimé | renommé `[OLD] <nom>` | inchangé |
 | Tagué `{NETBOX}`, source exclue par un filtre de périmètre | inchangé | inchangé | inchangé |
 | Non tagué (créé à la main) | renommé `[OLD] <nom>` | renommé `[OLD] <nom>` | inchangé |
+| Non tagué, avec un filtre de périmètre actif | inchangé | inchangé | inchangé |
 | Tagué uniquement par une autre source (`{GLPI}…`) | inchangé | inchangé | inchangé |
 
 Les Entités ne sont jamais supprimées ni renommées, et les liens physiques non tagués ne sont jamais touchés (voir plus haut).
@@ -837,17 +899,25 @@ Deux stacks indépendantes, pilotées chacune par un script (`start | stop | res
 ```bash
 ./netbox.sh start      # premier démarrage : migrations, plusieurs minutes
 ./netbox.sh seed       # charge le jeu de démo netbox-demo-data (remplace la base)
+./netbox.sh seed-extras  # ajoute hyperviseurs de clusters et owners de test (absents du jeu de démo)
 ./netbox.sh token      # crée l'utilisateur mercator-sync et son jeton lecture seule
 ./netbox.sh url        # UI, /api/, Swagger (/api/schema/swagger-ui/)
 ./mercator.sh start
 ```
+
+`./netbox.sh seed-extras` complète le jeu de démo, qui n'a ni serveur physique membre d'un cluster ni hôte de VM, ni owner :
+
+- quatre hyperviseurs `Dell PowerEdge R650` de rôle `server` (site `ncsu-128`) : `hv-ams3-01` / `02` dans le cluster `DO-AMS3`, `hv-fra1-01` / `02` dans `DO-FRA1` ; les VM de ces deux clusters sont réparties sur leurs hôtes (`vm_links`, `cluster_links`) ;
+- groupes `Exploitation` et `Sécurité`, owners `Équipe réseau` (switches, routeurs, VLAN, préfixes, câbles), `Équipe systèmes` (serveurs, clusters, VM), `SOC` (site `dm-akron` et ses baies) et `Initech`, homonyme du tenant `Initech` et owner du tenant `Dunder-Mifflin, Inc.`.
+
+La commande est idempotente ; à relancer après un `seed`.
 
 `./netbox.sh token` crée un utilisateur `mercator-sync` avec une permission **View** et un jeton v2 **sans droit d'écriture**, puis affiche la ligne `NETBOX_TOKEN=…` à copier dans `.env`. NetBox ne conservant que l'empreinte d'un jeton v2, la valeur est gardée dans `.netbox-token` (ignoré par git) pour pouvoir être réaffichée. Le port NetBox se change par `NETBOX_PORT`, la version par `NETBOX_VERSION` (le dump de démo doit correspondre à la version mineure).
 
 **Test d'intégration manuel** :
 
 ```bash
-./netbox.sh start && ./netbox.sh seed && ./netbox.sh token   # copier NETBOX_TOKEN dans .env
+./netbox.sh start && ./netbox.sh seed && ./netbox.sh seed-extras && ./netbox.sh token   # copier NETBOX_TOKEN dans .env
 ./mercator.sh start
 php application netbox:sync --dry-run      # simulation
 php application netbox:sync                # premier run réel
@@ -888,19 +958,24 @@ class PowerPanelMapper
 ```php
 class PowerPanelSyncHandler implements SyncHandler
 {
+    use AppliesSiteScope; // netboxScopeParams() : --site, --tenant, NETBOX_TAGS
+
     public function __construct(private readonly PowerPanelMapper $mapper) {}
-    public function netboxEndpoint(): string      { return 'dcim/power-panels'; }
-    public function mercatorEndpoint(): string    { return 'power-panels'; }
-    public function netboxQueryParams(): array    { return []; }
-    public function processOrphans(): bool        { return true; }
-    public function filterItem(array $item): bool { return true; }
+    public function netboxEndpoint(): string        { return 'dcim/power-panels'; }
+    public function mercatorEndpoint(): string      { return 'power-panels'; }
+    public function netboxQueryParams(): array      { return []; }
+    public function netboxStatusFamily(): ?string   { return null; } // pas de statut sur ce modèle
+    public function processOrphans(): bool          { return true; }
+    public function filterItem(array $item): bool   { return true; }
     public function map(array $item, array $context): array { return $this->mapper->map($item, $context); }
 }
 ```
 
-**3. Enregistrer** le mapper et le handler en singletons dans `AppServiceProvider::register()`.
+Implémentez au besoin les [contrats optionnels](#architecture) (homonymes, références à résoudre…).
 
-**4. Déclarer le type** dans `SyncPlan::ORDER` (à sa place dans l'ordre des dépendances, et dans `SyncPlan::OPT_IN` s'il ne doit pas faire partie de la synchronisation complète) et dans la table des handlers de `NetboxSyncCommand`. Ajoutez la permission **View** correspondante côté NetBox.
+**3. Rien à enregistrer** : handlers et mappers sont construits par le conteneur (injection automatique). Seul un service à état partagé pendant le run se déclare en singleton dans `AppServiceProvider` (comme `DeviceRoleRouter`).
+
+**4. Déclarer le type** dans `SyncPlan::ORDER` (à sa place dans l'ordre des dépendances, et dans `SyncPlan::OPT_IN` s'il ne doit pas faire partie de la synchronisation complète) et dans la table des handlers de `NetboxSyncCommand` (le test `SyncPlanTest` vérifie que les deux concordent). Ajoutez le modèle aux permissions **View** du jeton (`./netbox.sh token`, et la documentation [Configuration côté NetBox](#configuration-côté-netbox)).
 
 ---
 
@@ -917,14 +992,28 @@ class PowerPanelSyncHandler implements SyncHandler
 ./vendor/bin/pint --test
 ```
 
-Les tests utilisent **Mockery** et `Http::fake()` : aucun appel réseau réel. Les fixtures de `tests/Fixtures/` sont des réponses réelles de NetBox 4.7.6 (jeu `netbox-demo-data`), capturées sur la stack de développement.
+Les tests utilisent **Mockery**, `Http::fake()` et des doubles en mémoire de NetBox et de Mercator (`tests/Support/`, le second appliquant l'unicité des noms par périmètre de l'API) : aucun appel réseau réel. Les fixtures de `tests/Fixtures/` sont des réponses réelles de NetBox 4.7.6 (jeu `netbox-demo-data`), capturées sur la stack de développement.
 
 | Suite | Ce qui est testé |
 |---|---|
-| `NetboxClientTest` | Authentification Bearer / Token (détection, surcharge), `/api/status/`, pagination `next` (réponses réelles, au-delà de 1000 objets, hôte annoncé ignoré), filtres en paramètres répétés, `omit=config_context`, cache par run, lecture seule (GET uniquement), jeton jamais journalisé, erreurs 401 / 403 / 404, retry 429 (`Retry-After`) / 5xx / réseau |
-| `MercatorClientTest` | Lecture des collections Mercator (tableau JSON, pagination `links.next`) |
+| `NetboxClientTest` | Authentification Bearer / Token (détection, surcharge), `/api/status/`, pagination `next` (réponses réelles, au-delà de 1000 objets, hôte annoncé ignoré), filtres en paramètres répétés, `omit=config_context`, cache par run, lecture seule (GET uniquement), jeton jamais journalisé, erreurs 400 (détail de validation) / 401 / 403 / 404, retry 429 (`Retry-After`) / 5xx / réseau |
+| `MercatorClientTest` | Lecture des collections Mercator (tableau JSON, pagination `links.next`), fiche d'un objet avec ses relations |
 | `SyncPlanTest` | Ordre imposé, types opt-in, `--type` multiples, types inconnus, liens d'un run partiel |
-| `NetboxSyncCommandTest` (`tests/Feature/`) | Options, connexions, ordre d'exécution, opt-in, dry-run, filtres, `NETBOX_ORPHANS`, périmètre (priorité, validation, inexistant, non vérifiable) |
+| `NetboxSyncServiceTest` | Création avec `ext_refs` et périmètre, idempotence (objets inchangés non réécrits), réconciliation par tag puis par nom (objets non tagués seulement, références `{GLPI}` préservées), nom déjà pris (`(#id)` sans 422), noms tronqués à 64 caractères, homonymes (slug du site, « site / location », `#id`, indépendants de l'ordre et des filtres), hiérarchie des locations (écriture et dry-run, références partagées entre types), orphelins (`delete` / `old` / `keep`, exclusion par statut, filtres de périmètre), filtres envoyés à NetBox, statut filtré côté connecteur, périmètre Mercator, erreur sur un objet, endpoint absent |
+| `EntitySyncTest` | Entités des tenants, owners et groupes (types, parents, description), tenant et owner homonymes sur une seule Entité sans réécriture, reprise d'une Entité existante, jamais supprimée ni renommée (warning), filtre `--tenant`, dry-run |
+| `OwnershipTest` | `owner_id` / `responsible_id` résolus, `null` sans tenant, champ `owner` absent (NetBox < 4.5), Entité absente (valeur conservée, un warning), Mercator sans `owner_id` (description), liens physiques |
+| `NetworkSyncTest` | VRF réel (RD, route targets), homonymes par RD, `network_id` selon que les réseaux sont gérés, préfixe global, VRF absent (warning), réseaux créés dans le même run (écriture et dry-run) |
+| `PhysicalLinkSyncTest` | Câbles réels (switch ↔ serveur, circuit et alimentation ignorés), alimentation en option, idempotence et références `{GLPI}` préservées, ancienne extrémité remise à `null`, breakout (paires taguées, breakout déséquilibré), device absent, orphelins (`delete`, `old`, non tagués et hors filtre conservés), dry-run |
+| `LinkSyncTest` | `vm_links` (hôte et cluster, liens à jour non réécrits, liens NetBox obsolètes remplacés, liens des autres sources conservés, cibles absentes, filtres, dry-run, erreur), `cluster_links` (côté serveur physique) |
+| `Mappers/VirtualizationMappersTest` | Clusters (type, groupe, portée) et VM (rôle, plateforme, conversions vCPU / mémoire / disque, IP, statut actif) |
+| `IpamSyncTest` | VLAN homonymes par site, préfixes parents avant enfants avec VLAN et parent résolus (écriture et dry-run), même préfixe dans plusieurs VRF, parent hors filtre de site |
+| `PrefixTreeTest` | Parent le plus proche (chaîne réelle NetBox), même VRF uniquement, IPv6, préfixes invalides et identiques, 20 000 préfixes en moins de 2 s |
+| `Mappers/IpamMappersTest` | VLAN (numéro, rôle, nom trop court complété), préfixe (adresse, VLAN, parent, VRF en description), VLAN introuvable signalé une fois |
+| `DeviceSyncTest` | Devices réels répartis par rôle, changement de rôle (retrait de l'ancien endpoint), devices non routés sans effet, reprise d'un device GLPI de même nom, homonymes par tenant et par endpoint, sites / bâtiments / baies Mercator lus une seule fois |
+| `DeviceRoleRouterTest` | Routage par slug ou nom de rôle, configuration, rôle routé vers plusieurs types, devices sans routage comptés une fois |
+| `Mappers/DeviceMapperTest` | Champs par endpoint (manufacturer / model ou vendor / product, `bay_id`, `address_ip`, `operating_system`), devices sans nom (`display`), IP sans préfixe, description |
+| `Mappers/LocationMappersTest` | Sites, locations, racks : description (champs non mappés, custom fields, échappement HTML), résolution du site (tag, nom), du bâtiment parent (même site uniquement), type de baie (rôle, modèle, format), référence introuvable (un warning) |
+| `NetboxSyncCommandTest` (`tests/Feature/`) | Options, connexions, ordre d'exécution, opt-in, dry-run, filtres, `NETBOX_ORPHANS`, périmètre (priorité, validation, inexistant, non vérifiable), rôle routé vers plusieurs types, type sans rôle, devices sans routage |
 
 ---
 

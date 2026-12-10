@@ -4,6 +4,33 @@ namespace App\Commands;
 
 use App\Services\Mercator\Contracts\MercatorClientInterface;
 use App\Services\Netbox\Contracts\NetboxClientInterface;
+use App\Services\Netbox\Contracts\SyncHandler;
+use App\Services\Netbox\DeviceRoleRouter;
+use App\Services\Netbox\Handlers\ClusterSyncHandler;
+use App\Services\Netbox\Handlers\Devices\PeripheralSyncHandler;
+use App\Services\Netbox\Handlers\Devices\PhoneSyncHandler;
+use App\Services\Netbox\Handlers\Devices\PhysicalRouterSyncHandler;
+use App\Services\Netbox\Handlers\Devices\PhysicalSecurityDeviceSyncHandler;
+use App\Services\Netbox\Handlers\Devices\PhysicalServerSyncHandler;
+use App\Services\Netbox\Handlers\Devices\PhysicalSwitchSyncHandler;
+use App\Services\Netbox\Handlers\Devices\StorageDeviceSyncHandler;
+use App\Services\Netbox\Handlers\Devices\WifiTerminalSyncHandler;
+use App\Services\Netbox\Handlers\Devices\WorkstationSyncHandler;
+use App\Services\Netbox\Handlers\Entities\OwnerGroupSyncHandler;
+use App\Services\Netbox\Handlers\Entities\OwnerSyncHandler;
+use App\Services\Netbox\Handlers\Entities\TenantGroupSyncHandler;
+use App\Services\Netbox\Handlers\Entities\TenantSyncHandler;
+use App\Services\Netbox\Handlers\LocationSyncHandler;
+use App\Services\Netbox\Handlers\PrefixSyncHandler;
+use App\Services\Netbox\Handlers\RackSyncHandler;
+use App\Services\Netbox\Handlers\SiteSyncHandler;
+use App\Services\Netbox\Handlers\VirtualMachineSyncHandler;
+use App\Services\Netbox\Handlers\VlanSyncHandler;
+use App\Services\Netbox\Handlers\VrfSyncHandler;
+use App\Services\Netbox\Links\ClusterLinkSyncService;
+use App\Services\Netbox\Links\PhysicalLinkSyncService;
+use App\Services\Netbox\Links\VmLinkSyncService;
+use App\Services\Netbox\NetboxSyncService;
 use App\Services\Netbox\SyncFilters;
 use App\Services\Netbox\SyncPlan;
 use Illuminate\Support\Facades\Log;
@@ -23,10 +50,53 @@ class NetboxSyncCommand extends Command
 
     private const ORPHAN_MODES = ['delete', 'old', 'keep'];
 
+    /**
+     * Type → handler synchronisé par NetboxSyncService. Les types de SyncPlan::ORDER
+     * absents de cette table ne sont pas encore disponibles (incréments suivants).
+     *
+     * @var array<string, class-string<SyncHandler>>
+     */
+    private array $handlers = [
+        'sites' => SiteSyncHandler::class,
+        'locations' => LocationSyncHandler::class,
+        'racks' => RackSyncHandler::class,
+        'tenant_groups' => TenantGroupSyncHandler::class,
+        'tenants' => TenantSyncHandler::class,
+        'owner_groups' => OwnerGroupSyncHandler::class,
+        'owners' => OwnerSyncHandler::class,
+        'networks' => VrfSyncHandler::class,
+        'vlans' => VlanSyncHandler::class,
+        'subnetworks' => PrefixSyncHandler::class,
+        'physical_switches' => PhysicalSwitchSyncHandler::class,
+        'physical_routers' => PhysicalRouterSyncHandler::class,
+        'physical_security_devices' => PhysicalSecurityDeviceSyncHandler::class,
+        'physical_servers' => PhysicalServerSyncHandler::class,
+        'storage_devices' => StorageDeviceSyncHandler::class,
+        'wifi_terminals' => WifiTerminalSyncHandler::class,
+        'peripherals' => PeripheralSyncHandler::class,
+        'phones' => PhoneSyncHandler::class,
+        'workstations' => WorkstationSyncHandler::class,
+        'clusters' => ClusterSyncHandler::class,
+        'logical_servers' => VirtualMachineSyncHandler::class,
+    ];
+
+    /**
+     * Type de lien → service : relations entre objets déjà synchronisés, mises à jour
+     * sans écraser les liens des autres sources (cf. MergesNetboxRelations).
+     *
+     * @var array<string, class-string>
+     */
+    private array $links = [
+        'vm_links' => VmLinkSyncService::class,
+        'cluster_links' => ClusterLinkSyncService::class,
+    ];
+
     public function handle(
         NetboxClientInterface $netbox,
         MercatorClientInterface $mercator,
         SyncPlan $plan,
+        NetboxSyncService $syncService,
+        DeviceRoleRouter $router,
     ): int {
         $dryRun = $this->option('dry-run') || config('netbox.sync.dry_run');
         $start = microtime(true);
@@ -52,6 +122,16 @@ class NetboxSyncCommand extends Command
 
         if ($orphans !== 'delete') {
             $this->line("  <fg=yellow>» Nettoyage des orphelins : {$orphans}</>");
+        }
+
+        // ── Routage des devices par rôle ─────────────────────────────────────
+
+        foreach ($router->conflicts() as $role => $deviceTypes) {
+            $this->error("Rôle de device « {$role} » routé vers plusieurs types (".implode(', ', $deviceTypes).') : corrigez NETBOX_DEVICE_ROLES_*');
+        }
+
+        if ($router->conflicts() !== []) {
+            return self::FAILURE;
         }
 
         // ── Filtres NetBox ───────────────────────────────────────────────────
@@ -137,15 +217,79 @@ class NetboxSyncCommand extends Command
         }
 
         $this->line('');
-        $globalStats = ['created' => 0, 'updated' => 0, 'deleted' => 0, 'marked_old' => 0, 'errors' => 0];
+        $globalStats = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'deleted' => 0, 'marked_old' => 0, 'errors' => 0];
 
         // ── Synchronisation par type (ordre imposé, cf. SyncPlan::ORDER) ─────
 
         foreach ($types as $type) {
             $this->line("  <fg=cyan>─── {$type} ───</>");
-            $this->warn('  Type non encore disponible dans cette version du connecteur — ignoré');
+
+            if ($type === 'physical_links') {
+                try {
+                    $stats = app(PhysicalLinkSyncService::class)->sync($netbox, $mercator, $dryRun, $perimeterId, $filters);
+                    $this->line(sprintf(
+                        '  <fg=green>+%d créés</>  <fg=yellow>~%d mis à jour</>  <fg=gray>=%d inchangés</>  <fg=red>-%d supprimés</>  <fg=gray>%d OLD</>  <fg=gray>%d ignorés</>  <fg=red>%d erreurs</>',
+                        $stats['created'], $stats['updated'], $stats['unchanged'], $stats['deleted'], $stats['marked_old'], $stats['skipped'], $stats['errors'],
+                    ));
+                    $this->mergeStats($globalStats, $stats);
+                } catch (Throwable $e) {
+                    $this->error('  Erreur lors de la sync physical_links : '.$e->getMessage());
+                    Log::error('[physical_links] Synchronisation interrompue : '.$e->getMessage());
+                    $globalStats['errors']++;
+                }
+                $this->line('');
+
+                continue;
+            }
+
+            if (isset($this->links[$type])) {
+                try {
+                    $stats = app($this->links[$type])->sync($netbox, $mercator, $dryRun, $perimeterId, $filters);
+                    $this->line(sprintf(
+                        '  <fg=yellow>~%d mis à jour</>  <fg=gray>=%d inchangés</>  <fg=gray>%d ignorés</>  <fg=red>%d erreurs</>',
+                        $stats['updated'], $stats['unchanged'], $stats['skipped'], $stats['errors'],
+                    ));
+                    $globalStats['updated'] += $stats['updated'];
+                    $globalStats['unchanged'] += $stats['unchanged'];
+                    $globalStats['errors'] += $stats['errors'];
+                } catch (Throwable $e) {
+                    $this->error("  Erreur lors de la sync {$type} : ".$e->getMessage());
+                    Log::error("[{$type}] Synchronisation interrompue : ".$e->getMessage());
+                    $globalStats['errors']++;
+                }
+                $this->line('');
+
+                continue;
+            }
+
+            // Type d'équipement sans rôle routé : ignoré, sans quoi ses objets Mercator non
+            // tagués (gérés à la main ou par une autre source) seraient marqués [OLD].
+            if (in_array($type, SyncPlan::DEVICE_TYPES, true) && $router->rolesFor($type) === []) {
+                $this->line('  <fg=gray>Aucun rôle de device routé vers ce type (NETBOX_DEVICE_ROLES_*) — ignoré</>');
+                $this->line('');
+
+                continue;
+            }
+
+            try {
+                $stats = $syncService->sync($netbox, $mercator, app($this->handlers[$type]), $dryRun, $perimeterId, $filters);
+
+                if ($stats['endpoint_missing']) {
+                    $this->warn('  Endpoint non disponible dans Mercator — type ignoré');
+                } else {
+                    $this->printStats($stats);
+                    $this->mergeStats($globalStats, $stats);
+                }
+            } catch (Throwable $e) {
+                $this->error("  Erreur lors de la sync {$type} : ".$e->getMessage());
+                Log::error("[{$type}] Synchronisation interrompue : ".$e->getMessage());
+                $globalStats['errors']++;
+            }
+
             $this->line('');
         }
+
+        $router->reportUnrouted();
 
         // ── Résumé final ─────────────────────────────────────────────────────
 
@@ -163,13 +307,21 @@ class NetboxSyncCommand extends Command
     {
         $this->line(
             sprintf(
-                '  <fg=green>+%d créés</>  <fg=yellow>~%d mis à jour</>  <fg=red>-%d supprimés</>  <fg=gray>%d OLD</>  <fg=red>%d erreurs</>',
+                '  <fg=green>+%d créés</>  <fg=yellow>~%d mis à jour</>  <fg=gray>=%d inchangés</>  <fg=red>-%d supprimés</>  <fg=gray>%d OLD</>  <fg=red>%d erreurs</>',
                 $stats['created'],
                 $stats['updated'],
+                $stats['unchanged'],
                 $stats['deleted'],
                 $stats['marked_old'],
                 $stats['errors'],
             )
         );
+    }
+
+    private function mergeStats(array &$global, array $stats): void
+    {
+        foreach (['created', 'updated', 'unchanged', 'deleted', 'marked_old', 'errors'] as $key) {
+            $global[$key] += ($stats[$key] ?? 0);
+        }
     }
 }

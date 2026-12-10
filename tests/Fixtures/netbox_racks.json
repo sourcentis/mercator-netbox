@@ -1,0 +1,440 @@
+[
+  {
+    "id": 1,
+    "url": "http://localhost:8001/api/dcim/racks/1/",
+    "display_url": "http://localhost:8001/dcim/racks/1/",
+    "display": "Comms closet",
+    "name": "Comms closet",
+    "facility_id": null,
+    "site": {
+      "id": 2,
+      "url": "http://localhost:8001/api/dcim/sites/2/",
+      "display": "DM-Akron",
+      "name": "DM-Akron",
+      "slug": "dm-akron",
+      "description": ""
+    },
+    "location": null,
+    "group": null,
+    "tenant": {
+      "id": 5,
+      "url": "http://localhost:8001/api/tenancy/tenants/5/",
+      "display": "Dunder-Mifflin, Inc.",
+      "name": "Dunder-Mifflin, Inc.",
+      "slug": "dunder-mifflin",
+      "description": ""
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "role": null,
+    "serial": "",
+    "asset_tag": null,
+    "rack_type": null,
+    "form_factor": {
+      "value": "wall-cabinet",
+      "label": "Wall-mounted cabinet"
+    },
+    "width": {
+      "value": 19,
+      "label": "19 inches"
+    },
+    "u_height": 12,
+    "starting_unit": 1,
+    "weight": null,
+    "max_weight": null,
+    "weight_unit": null,
+    "desc_units": false,
+    "outer_width": null,
+    "outer_height": null,
+    "outer_depth": null,
+    "outer_unit": null,
+    "mounting_depth": null,
+    "airflow": null,
+    "cooling_capability": null,
+    "cooling_capacity": null,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-20T00:00:00Z",
+    "last_updated": "2020-12-20T02:24:51.056000Z",
+    "device_count": 4,
+    "powerfeed_count": 0
+  },
+  {
+    "id": 2,
+    "url": "http://localhost:8001/api/dcim/racks/2/",
+    "display_url": "http://localhost:8001/dcim/racks/2/",
+    "display": "Comms closet",
+    "name": "Comms closet",
+    "facility_id": null,
+    "site": {
+      "id": 3,
+      "url": "http://localhost:8001/api/dcim/sites/3/",
+      "display": "DM-Albany",
+      "name": "DM-Albany",
+      "slug": "dm-albany",
+      "description": ""
+    },
+    "location": null,
+    "group": null,
+    "tenant": {
+      "id": 5,
+      "url": "http://localhost:8001/api/tenancy/tenants/5/",
+      "display": "Dunder-Mifflin, Inc.",
+      "name": "Dunder-Mifflin, Inc.",
+      "slug": "dunder-mifflin",
+      "description": ""
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "role": null,
+    "serial": "",
+    "asset_tag": null,
+    "rack_type": null,
+    "form_factor": {
+      "value": "wall-cabinet",
+      "label": "Wall-mounted cabinet"
+    },
+    "width": {
+      "value": 19,
+      "label": "19 inches"
+    },
+    "u_height": 12,
+    "starting_unit": 1,
+    "weight": null,
+    "max_weight": null,
+    "weight_unit": null,
+    "desc_units": false,
+    "outer_width": null,
+    "outer_height": null,
+    "outer_depth": null,
+    "outer_unit": null,
+    "mounting_depth": null,
+    "airflow": null,
+    "cooling_capability": null,
+    "cooling_capacity": null,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-20T00:00:00Z",
+    "last_updated": "2020-12-20T02:24:51.159000Z",
+    "device_count": 4,
+    "powerfeed_count": 0
+  },
+  {
+    "id": 3,
+    "url": "http://localhost:8001/api/dcim/racks/3/",
+    "display_url": "http://localhost:8001/dcim/racks/3/",
+    "display": "Comms closet",
+    "name": "Comms closet",
+    "facility_id": null,
+    "site": {
+      "id": 4,
+      "url": "http://localhost:8001/api/dcim/sites/4/",
+      "display": "DM-Binghamton",
+      "name": "DM-Binghamton",
+      "slug": "dm-binghamton",
+      "description": ""
+    },
+    "location": null,
+    "group": null,
+    "tenant": {
+      "id": 5,
+      "url": "http://localhost:8001/api/tenancy/tenants/5/",
+      "display": "Dunder-Mifflin, Inc.",
+      "name": "Dunder-Mifflin, Inc.",
+      "slug": "dunder-mifflin",
+      "description": ""
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "role": null,
+    "serial": "",
+    "asset_tag": null,
+    "rack_type": null,
+    "form_factor": {
+      "value": "wall-cabinet",
+      "label": "Wall-mounted cabinet"
+    },
+    "width": {
+      "value": 19,
+      "label": "19 inches"
+    },
+    "u_height": 12,
+    "starting_unit": 1,
+    "weight": null,
+    "max_weight": null,
+    "weight_unit": null,
+    "desc_units": false,
+    "outer_width": null,
+    "outer_height": null,
+    "outer_depth": null,
+    "outer_unit": null,
+    "mounting_depth": null,
+    "airflow": null,
+    "cooling_capability": null,
+    "cooling_capacity": null,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-20T00:00:00Z",
+    "last_updated": "2020-12-20T02:24:51.211000Z",
+    "device_count": 4,
+    "powerfeed_count": 0
+  },
+  {
+    "id": 14,
+    "url": "http://localhost:8001/api/dcim/racks/14/",
+    "display_url": "http://localhost:8001/dcim/racks/14/",
+    "display": "R101",
+    "name": "R101",
+    "facility_id": null,
+    "site": {
+      "id": 21,
+      "url": "http://localhost:8001/api/dcim/sites/21/",
+      "display": "MDF",
+      "name": "MDF",
+      "slug": "ncsu-065",
+      "description": "Main Distribution Frame"
+    },
+    "location": {
+      "id": 1,
+      "url": "http://localhost:8001/api/dcim/locations/1/",
+      "display": "Row 1",
+      "name": "Row 1",
+      "slug": "row-1",
+      "description": "",
+      "rack_count": 0,
+      "_depth": 0
+    },
+    "group": null,
+    "tenant": {
+      "id": 13,
+      "url": "http://localhost:8001/api/tenancy/tenants/13/",
+      "display": "NC State University",
+      "name": "NC State University",
+      "slug": "nc-state",
+      "description": ""
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "role": {
+      "id": 1,
+      "url": "http://localhost:8001/api/dcim/rack-roles/1/",
+      "display": "Infrastructure",
+      "name": "Infrastructure",
+      "slug": "infrastructure",
+      "description": ""
+    },
+    "serial": "",
+    "asset_tag": null,
+    "rack_type": null,
+    "form_factor": {
+      "value": "4-post-cabinet",
+      "label": "4-post cabinet"
+    },
+    "width": {
+      "value": 19,
+      "label": "19 inches"
+    },
+    "u_height": 48,
+    "starting_unit": 1,
+    "weight": null,
+    "max_weight": null,
+    "weight_unit": null,
+    "desc_units": false,
+    "outer_width": null,
+    "outer_height": null,
+    "outer_depth": null,
+    "outer_unit": null,
+    "mounting_depth": null,
+    "airflow": null,
+    "cooling_capability": null,
+    "cooling_capacity": null,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2021-04-02T00:00:00Z",
+    "last_updated": "2021-04-02T17:01:12.931000Z",
+    "device_count": 0,
+    "powerfeed_count": 2
+  },
+  {
+    "id": 15,
+    "url": "http://localhost:8001/api/dcim/racks/15/",
+    "display_url": "http://localhost:8001/dcim/racks/15/",
+    "display": "R102",
+    "name": "R102",
+    "facility_id": null,
+    "site": {
+      "id": 21,
+      "url": "http://localhost:8001/api/dcim/sites/21/",
+      "display": "MDF",
+      "name": "MDF",
+      "slug": "ncsu-065",
+      "description": "Main Distribution Frame"
+    },
+    "location": {
+      "id": 1,
+      "url": "http://localhost:8001/api/dcim/locations/1/",
+      "display": "Row 1",
+      "name": "Row 1",
+      "slug": "row-1",
+      "description": "",
+      "rack_count": 0,
+      "_depth": 0
+    },
+    "group": null,
+    "tenant": {
+      "id": 13,
+      "url": "http://localhost:8001/api/tenancy/tenants/13/",
+      "display": "NC State University",
+      "name": "NC State University",
+      "slug": "nc-state",
+      "description": ""
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "role": {
+      "id": 1,
+      "url": "http://localhost:8001/api/dcim/rack-roles/1/",
+      "display": "Infrastructure",
+      "name": "Infrastructure",
+      "slug": "infrastructure",
+      "description": ""
+    },
+    "serial": "",
+    "asset_tag": null,
+    "rack_type": null,
+    "form_factor": {
+      "value": "4-post-cabinet",
+      "label": "4-post cabinet"
+    },
+    "width": {
+      "value": 19,
+      "label": "19 inches"
+    },
+    "u_height": 48,
+    "starting_unit": 1,
+    "weight": null,
+    "max_weight": null,
+    "weight_unit": null,
+    "desc_units": false,
+    "outer_width": null,
+    "outer_height": null,
+    "outer_depth": null,
+    "outer_unit": null,
+    "mounting_depth": null,
+    "airflow": null,
+    "cooling_capability": null,
+    "cooling_capacity": null,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2021-04-02T00:00:00Z",
+    "last_updated": "2021-04-02T17:01:13.022000Z",
+    "device_count": 0,
+    "powerfeed_count": 2
+  },
+  {
+    "id": 16,
+    "url": "http://localhost:8001/api/dcim/racks/16/",
+    "display_url": "http://localhost:8001/dcim/racks/16/",
+    "display": "R103",
+    "name": "R103",
+    "facility_id": null,
+    "site": {
+      "id": 21,
+      "url": "http://localhost:8001/api/dcim/sites/21/",
+      "display": "MDF",
+      "name": "MDF",
+      "slug": "ncsu-065",
+      "description": "Main Distribution Frame"
+    },
+    "location": {
+      "id": 1,
+      "url": "http://localhost:8001/api/dcim/locations/1/",
+      "display": "Row 1",
+      "name": "Row 1",
+      "slug": "row-1",
+      "description": "",
+      "rack_count": 0,
+      "_depth": 0
+    },
+    "group": null,
+    "tenant": {
+      "id": 13,
+      "url": "http://localhost:8001/api/tenancy/tenants/13/",
+      "display": "NC State University",
+      "name": "NC State University",
+      "slug": "nc-state",
+      "description": ""
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "role": {
+      "id": 1,
+      "url": "http://localhost:8001/api/dcim/rack-roles/1/",
+      "display": "Infrastructure",
+      "name": "Infrastructure",
+      "slug": "infrastructure",
+      "description": ""
+    },
+    "serial": "",
+    "asset_tag": null,
+    "rack_type": null,
+    "form_factor": {
+      "value": "4-post-cabinet",
+      "label": "4-post cabinet"
+    },
+    "width": {
+      "value": 19,
+      "label": "19 inches"
+    },
+    "u_height": 48,
+    "starting_unit": 1,
+    "weight": null,
+    "max_weight": null,
+    "weight_unit": null,
+    "desc_units": false,
+    "outer_width": null,
+    "outer_height": null,
+    "outer_depth": null,
+    "outer_unit": null,
+    "mounting_depth": null,
+    "airflow": null,
+    "cooling_capability": null,
+    "cooling_capacity": null,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2021-04-02T00:00:00Z",
+    "last_updated": "2021-04-02T17:01:13.112000Z",
+    "device_count": 1,
+    "powerfeed_count": 2
+  }
+]

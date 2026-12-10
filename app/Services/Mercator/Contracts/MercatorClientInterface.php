@@ -12,6 +12,11 @@ interface MercatorClientInterface
 
     public function getAll(string $endpoint): array;
 
+    /**
+     * Fiche d'un objet, relations comprises (listes d'identifiants).
+     */
+    public function get(string $endpoint, int $id): array;
+
     public function create(string $endpoint, array $payload): array;
 
     public function update(string $endpoint, int $id, array $payload): array;

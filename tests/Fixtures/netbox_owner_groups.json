@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "display": "Exploitation",
+    "name": "Exploitation",
+    "description": "Équipes d'exploitation",
+    "member_count": 2
+  },
+  {
+    "id": 2,
+    "display": "Sécurité",
+    "name": "Sécurité",
+    "description": "",
+    "member_count": 1
+  }
+]

@@ -1,0 +1,59 @@
+[
+  {
+    "id": 4,
+    "display": "Initech",
+    "name": "Initech",
+    "group": null,
+    "description": "",
+    "user_groups": [],
+    "users": []
+  },
+  {
+    "id": 3,
+    "display": "SOC",
+    "name": "SOC",
+    "group": {
+      "id": 2,
+      "display": "Sécurité",
+      "name": "Sécurité",
+      "description": ""
+    },
+    "description": "Centre opérationnel de sécurité",
+    "user_groups": [],
+    "users": []
+  },
+  {
+    "id": 1,
+    "display": "Équipe réseau",
+    "name": "Équipe réseau",
+    "group": {
+      "id": 1,
+      "display": "Exploitation",
+      "name": "Exploitation",
+      "description": "Équipes d'exploitation"
+    },
+    "description": "Réseau LAN / WAN",
+    "user_groups": [],
+    "users": [
+      {
+        "id": 1,
+        "display": "admin",
+        "username": "admin"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "display": "Équipe systèmes",
+    "name": "Équipe systèmes",
+    "group": {
+      "id": 1,
+      "display": "Exploitation",
+      "name": "Exploitation",
+      "description": "Équipes d'exploitation"
+    },
+    "description": "",
+    "user_groups": [],
+    "users": []
+  }
+]

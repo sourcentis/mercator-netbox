@@ -1,0 +1,230 @@
+[
+  {
+    "id": 1,
+    "url": "http://localhost:8001/api/ipam/prefixes/1/",
+    "display_url": "http://localhost:8001/ipam/prefixes/1/",
+    "display": "10.112.0.0/15",
+    "family": {
+      "value": 4,
+      "label": "IPv4"
+    },
+    "prefix": "10.112.0.0/15",
+    "vrf": null,
+    "scope_type": null,
+    "scope_id": null,
+    "scope": null,
+    "tenant": {
+      "id": 5,
+      "url": "http://localhost:8001/api/tenancy/tenants/5/",
+      "display": "Dunder-Mifflin, Inc.",
+      "name": "Dunder-Mifflin, Inc.",
+      "slug": "dunder-mifflin",
+      "description": ""
+    },
+    "vlan": null,
+    "status": {
+      "value": "container",
+      "label": "Container"
+    },
+    "role": null,
+    "is_pool": false,
+    "mark_utilized": false,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-30T00:00:00Z",
+    "last_updated": "2020-12-30T20:00:17.126000Z",
+    "children": 67,
+    "_depth": 0
+  },
+  {
+    "id": 3,
+    "url": "http://localhost:8001/api/ipam/prefixes/3/",
+    "display_url": "http://localhost:8001/ipam/prefixes/3/",
+    "display": "10.112.128.0/17",
+    "family": {
+      "value": 4,
+      "label": "IPv4"
+    },
+    "prefix": "10.112.128.0/17",
+    "vrf": null,
+    "scope_type": null,
+    "scope_id": null,
+    "scope": null,
+    "tenant": {
+      "id": 5,
+      "url": "http://localhost:8001/api/tenancy/tenants/5/",
+      "display": "Dunder-Mifflin, Inc.",
+      "name": "Dunder-Mifflin, Inc.",
+      "slug": "dunder-mifflin",
+      "description": ""
+    },
+    "vlan": null,
+    "status": {
+      "value": "container",
+      "label": "Container"
+    },
+    "role": null,
+    "is_pool": false,
+    "mark_utilized": false,
+    "description": "DM branch offices",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-30T00:00:00Z",
+    "last_updated": "2020-12-30T20:01:26.618000Z",
+    "children": 65,
+    "_depth": 1
+  },
+  {
+    "id": 60,
+    "url": "http://localhost:8001/api/ipam/prefixes/60/",
+    "display_url": "http://localhost:8001/ipam/prefixes/60/",
+    "display": "10.112.128.0/22",
+    "family": {
+      "value": 4,
+      "label": "IPv4"
+    },
+    "prefix": "10.112.128.0/22",
+    "vrf": null,
+    "scope_type": "dcim.site",
+    "scope_id": 2,
+    "scope": {
+      "id": 2,
+      "url": "http://localhost:8001/api/dcim/sites/2/",
+      "display": "DM-Akron",
+      "name": "DM-Akron",
+      "slug": "dm-akron",
+      "description": ""
+    },
+    "tenant": {
+      "id": 5,
+      "url": "http://localhost:8001/api/tenancy/tenants/5/",
+      "display": "Dunder-Mifflin, Inc.",
+      "name": "Dunder-Mifflin, Inc.",
+      "slug": "dunder-mifflin",
+      "description": ""
+    },
+    "vlan": null,
+    "status": {
+      "value": "container",
+      "label": "Container"
+    },
+    "role": null,
+    "is_pool": false,
+    "mark_utilized": false,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-30T00:00:00Z",
+    "last_updated": "2020-12-30T20:19:10.958000Z",
+    "children": 4,
+    "_depth": 2
+  },
+  {
+    "id": 8,
+    "url": "http://localhost:8001/api/ipam/prefixes/8/",
+    "display_url": "http://localhost:8001/ipam/prefixes/8/",
+    "display": "10.112.129.0/24",
+    "family": {
+      "value": 4,
+      "label": "IPv4"
+    },
+    "prefix": "10.112.129.0/24",
+    "vrf": null,
+    "scope_type": "dcim.site",
+    "scope_id": 2,
+    "scope": {
+      "id": 2,
+      "url": "http://localhost:8001/api/dcim/sites/2/",
+      "display": "DM-Akron",
+      "name": "DM-Akron",
+      "slug": "dm-akron",
+      "description": ""
+    },
+    "tenant": {
+      "id": 5,
+      "url": "http://localhost:8001/api/tenancy/tenants/5/",
+      "display": "Dunder-Mifflin, Inc.",
+      "name": "Dunder-Mifflin, Inc.",
+      "slug": "dunder-mifflin",
+      "description": ""
+    },
+    "vlan": {
+      "id": 1,
+      "url": "http://localhost:8001/api/ipam/vlans/1/",
+      "display": "Data (100)",
+      "vid": 100,
+      "name": "Data",
+      "description": ""
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "role": {
+      "id": 1,
+      "url": "http://localhost:8001/api/ipam/roles/1/",
+      "display": "Access - Data",
+      "name": "Access - Data",
+      "slug": "access-data",
+      "description": ""
+    },
+    "is_pool": false,
+    "mark_utilized": false,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2020-12-30T00:00:00Z",
+    "last_updated": "2020-12-30T20:13:41.429000Z",
+    "children": 0,
+    "_depth": 3
+  },
+  {
+    "id": 75,
+    "url": "http://localhost:8001/api/ipam/prefixes/75/",
+    "display_url": "http://localhost:8001/ipam/prefixes/75/",
+    "display": "172.16.0.0/16",
+    "family": {
+      "value": 4,
+      "label": "IPv4"
+    },
+    "prefix": "172.16.0.0/16",
+    "vrf": {
+      "id": 1,
+      "url": "http://localhost:8001/api/ipam/vrfs/1/",
+      "display": "Alpha (65000:100)",
+      "name": "Alpha",
+      "rd": "65000:100",
+      "description": ""
+    },
+    "scope_type": null,
+    "scope_id": null,
+    "scope": null,
+    "tenant": null,
+    "vlan": null,
+    "status": {
+      "value": "container",
+      "label": "Container"
+    },
+    "role": null,
+    "is_pool": false,
+    "mark_utilized": false,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2022-04-08T00:15:15.728000Z",
+    "last_updated": "2022-04-08T00:15:15.728000Z",
+    "children": 3,
+    "_depth": 0
+  }
+]

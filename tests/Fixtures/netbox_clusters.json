@@ -1,0 +1,88 @@
+[
+  {
+    "id": 9,
+    "url": "http://localhost:8001/api/virtualization/clusters/9/",
+    "display_url": "http://localhost:8001/virtualization/clusters/9/",
+    "display": "DO-AMS3",
+    "name": "DO-AMS3",
+    "type": {
+      "id": 4,
+      "url": "http://localhost:8001/api/virtualization/cluster-types/4/",
+      "display": "DigitalOcean",
+      "name": "DigitalOcean",
+      "slug": "digitalocean",
+      "description": ""
+    },
+    "group": {
+      "id": 3,
+      "url": "http://localhost:8001/api/virtualization/cluster-groups/3/",
+      "display": "EMEA",
+      "name": "EMEA",
+      "slug": "emea",
+      "description": ""
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "tenant": null,
+    "scope_type": null,
+    "scope_id": null,
+    "scope": null,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2021-04-02T00:00:00Z",
+    "last_updated": "2021-04-02T16:03:57.309000Z",
+    "device_count": 0,
+    "virtualmachine_count": 20,
+    "allocated_vcpus": null,
+    "allocated_memory": null,
+    "allocated_disk": null
+  },
+  {
+    "id": 8,
+    "url": "http://localhost:8001/api/virtualization/clusters/8/",
+    "display_url": "http://localhost:8001/virtualization/clusters/8/",
+    "display": "DO-BLR1",
+    "name": "DO-BLR1",
+    "type": {
+      "id": 4,
+      "url": "http://localhost:8001/api/virtualization/cluster-types/4/",
+      "display": "DigitalOcean",
+      "name": "DigitalOcean",
+      "slug": "digitalocean",
+      "description": ""
+    },
+    "group": {
+      "id": 4,
+      "url": "http://localhost:8001/api/virtualization/cluster-groups/4/",
+      "display": "Asia Pacific",
+      "name": "Asia Pacific",
+      "slug": "asia-pacific",
+      "description": ""
+    },
+    "status": {
+      "value": "active",
+      "label": "Active"
+    },
+    "tenant": null,
+    "scope_type": null,
+    "scope_id": null,
+    "scope": null,
+    "description": "",
+    "owner": null,
+    "comments": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2021-04-02T00:00:00Z",
+    "last_updated": "2021-04-02T16:03:29.825000Z",
+    "device_count": 0,
+    "virtualmachine_count": 20,
+    "allocated_vcpus": null,
+    "allocated_memory": null,
+    "allocated_disk": null
+  }
+]

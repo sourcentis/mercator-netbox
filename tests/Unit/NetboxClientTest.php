@@ -291,6 +291,16 @@ it('signale un endpoint absent (version de NetBox trop ancienne)', function () {
     netboxClient()->getAll('users/owners');
 })->throws(RuntimeException::class, 'Endpoint NetBox introuvable : users/owners/');
 
+it('détaille une requête refusée (HTTP 400, ex. slug de site inconnu) sans retenter', function () {
+    // Réponse réelle de NetBox 4.7.6 à ?site=inconnu
+    Http::fake(['netbox.test/*' => Http::response(['site' => ['Select a valid choice. inconnu is not one of the available choices.']], 400)]);
+
+    expect(fn () => netboxClient()->getAll('dcim/racks', ['site' => ['inconnu']]))
+        ->toThrow(RuntimeException::class, 'Requête refusée par NetBox sur dcim/racks/ (HTTP 400) — site : Select a valid choice. inconnu is not one of the available choices. : vérifiez les filtres');
+
+    Http::assertSentCount(1);
+});
+
 it('retente après un 429 en respectant Retry-After', function () {
     Http::fake([
         'netbox.test/*' => Http::sequence()
