@@ -16,7 +16,7 @@ Conventions: code and identifiers in English; comments, log messages, CLI output
 - **No secrets in the repo**: `.env` and `.netbox-token` are git-ignored; tokens are never logged.
 - **No real network calls in tests.**
 - **Report divergences** (Mercator API behaviour, NetBox data quirks) instead of silently working around them.
-- Mercator object names: **max 64 characters** (verified on the live API; the `max:32` in Mercator's `Store*Request` files is not what is enforced) and unique per perimeter.
+- Mercator object names: **max 64 characters** (verified on the live API; Mercator's request files use `max:64` since 2026.12.10, except roles and perimeters) and unique per perimeter.
 
 ## Commands
 
